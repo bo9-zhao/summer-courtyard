@@ -1244,8 +1244,21 @@ function makeTiida(){
    c.fillStyle='#bbc0c7';c.fillRect(23,114,338,72);c.font='bold 64px Arial';c.textAlign='center';c.fillStyle='#12141b';c.fillText('NISSAN',192,173)
  })
  const tag=texture(640,204,c=>{
-   c.fillStyle='#134587';c.fillRect(0,0,640,204);c.strokeStyle='#bfd0e6';c.lineWidth=5;c.strokeRect(10,10,620,184)
-   c.fillStyle='#eeeada';c.textAlign='center';c.font='bold 116px "Microsoft YaHei",sans-serif';c.fillText('夏 日 老 院',320,143)
+   const plate='豫N·XA689'
+   c.fillStyle='#064b9e';c.fillRect(0,0,640,204)
+   c.strokeStyle='#edf4ff';c.lineWidth=4;c.strokeRect(9,9,622,186)
+   c.fillStyle='#fffdf5';c.textAlign='center';c.textBaseline='alphabetic'
+   const centers=[63,145,202,258,338,418,498,578]
+   for(const [i,ch] of [...plate].entries()){
+     const x=centers[i]
+     if(ch==='·'){c.beginPath();c.arc(x,102,10,0,tau);c.fill();continue}
+     c.font=i===0?'bold 150px "Microsoft YaHei",sans-serif':'bold 170px Arial,sans-serif'
+     const m=c.measureText(ch)
+     c.save();c.translate(x,102)
+     c.scale((i===0?74:62)/(m.actualBoundingBoxLeft+m.actualBoundingBoxRight),128/(m.actualBoundingBoxAscent+m.actualBoundingBoxDescent))
+     c.fillText(ch,(m.actualBoundingBoxLeft-m.actualBoundingBoxRight)/2,(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2)
+     c.restore()
+   }
  })
  // All exterior panels share the same shoulder, wheel arch and bumper stations.
  // Shape-preserving cubic interpolation keeps the width and roof slopes continuous.
