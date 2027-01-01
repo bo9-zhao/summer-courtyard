@@ -294,6 +294,9 @@ function buttons(p){
   add(p.name+'  ‹',()=>buttons(null),'who')
   add('摸摸',()=>call(p,true),'touch')
   add(p.follow?'自由走动':'跟着我',()=>{
+    if(gathering.send(['pet',p.id,p.follow?0:3])){
+      notice(p.name+(p.follow?'自己去玩了':'会跟着你走'));closePanel();return
+    }
     p.follow=!p.follow;p.path=[];p.timer=0;p.wait=.3;p.call=false;p.wantPet=false;p.stay=0;focus=null
     notice(p.name+(p.follow?'会跟着你走':'自己去玩了'));closePanel()
   })
@@ -302,6 +305,9 @@ function buttons(p){
 }
 summon.onclick=()=>{if(panel.hidden)buttons(null);else closePanel()}
 function call(p,pet){
+ if(gathering.send(['pet',p.id,pet?2:1])){
+   stopWalk();focus=p;notice(p.name+(pet?' · 过来摸摸':' · 过来'));return
+ }
  if(!pet)yardSound.answer(p)
  stopWalk();p.timer=0;p.path=[];p.call=true;p.callAngle=a;p.wantPet=pet;p.pet=0;focus=p
  notice(p.name+(pet?' · 过来摸摸':' · 过来'))
@@ -317,9 +323,9 @@ function pick(ray){
   }
  }
  if(!hits.length){closePanel();focus=null;return false}
- let p=hits.sort((a,b)=>a[0]-b[0])[0][1];stopWalk();yardSound.answer(p)
+ let p=hits.sort((a,b)=>a[0]-b[0])[0][1];stopWalk();if(!gathering.send(['pet',p.id,5]))yardSound.answer(p)
  if(!p.isDog){closePanel();focus=null;return true}
- buttons(p);p.path=[];p.stay=8;p.timer=0
+ buttons(p);if(gathering.shared)return true;p.path=[];p.stay=8;p.timer=0
  return true
 }
 function destination(p){
@@ -341,7 +347,47 @@ function wander(p){
  // A pet leaving a doorway can find its way back around the columns.
  p.path=findPath(p.i,p.j,7.4,15.4);p.wait=1
 }
+function solo(){
+ closePanel();focus=null;clearRoutes()
+ for(const p of pets){
+   p.owner=p.action=p.pet=0;p.net=null;p.call=p.follow=p.wantPet=false;p.wait=1
+ }
+}
+function snapshot(animals,t,me,initial){
+ if(initial)solo()
+ time=t
+ for(const [i,data] of animals.entries()){
+   const p=pets[i],[u,v,b,phase,pace,pet,look,owner,action]=data
+   const follow=owner===me&&action===3
+   if(pet&&!p.pet&&owner===me)notice(p.name+'蹭了蹭你的手  ♥')
+   if(p===focus&&(owner!==me||action===4))focus=null
+   const changed=p.follow!==follow
+   Object.assign(p,{net:data,owner,action,follow,pet})
+   if(initial||performance.now()-lastDisplayed>340||hypot(u-p.i,v-p.j)>2.8)Object.assign(p,{i:u,j:v,angle:b,pace,phase})
+   if(changed&&selected===p&&!panel.hidden)buttons(p)
+ }
+}
+let lastDisplayed=0
+function displayShared(dt){
+ lastDisplayed=performance.now()
+ const k=1-Math.exp(-dt*15)
+ time+=dt
+ for(const p of pets){
+   if(!p.net)continue
+   const [i,j,b,phase,pace,pet,look]=p.net
+   p.i+=(i-p.i)*k;p.j+=(j-p.j)*k;p.angle+=delta(b-p.angle)*k
+   p.pace+=(pace-p.pace)*k;p.phase+=delta(phase-p.phase)*k
+   p.root.rotation.y=-p.angle;p.root.position.set(p.i,elev(p.i,p.j),p.j)
+   const still=1-min(1,p.pace*3),sniff=still*(p.isDog?(!look&&p.idle>.47?.65+.14*sin(time*4):0):1)
+   p.shade(p.i,p.j,p.angle,p.size,look,sniff)
+   p.pose(time+p.id*2,p.phase,p.pace,+!!pet,look,sniff,.12*sin(time*1.7+p.id))
+   if(p===focus&&!drag&&!route.length&&!yardCar.driving&&hypot(x-p.i,z-p.j)<2.35){
+     a+=delta(atan2(p.i-x,z-p.j)-a)*(1-Math.exp(-dt*6))
+   }
+ }
+}
 function update(dt){
+ if(gathering.shared){displayShared(dt);return}
  time+=dt
  for(let p of pets){
    const dist=hypot(x-p.i,z-p.j),toward=atan2(z-p.j,x-p.i),seek=!yardCar?.driving&&(p.call||p.follow)
@@ -399,9 +445,7 @@ function update(dt){
    p.pose(time+p.id*2,p.phase,p.pace,+!!p.pet,look,sniff,clamp(-delta(toward-p.angle),-.54,.54)*look+.12*sin(time*1.7+p.id))
  }
 }
-function cancel(){focus=null;closePanel();for(const p of dogs){if(p.call){p.path=[];p.call=p.wantPet=false}p.pet=0}}
+function cancel(){focus=null;closePanel();if(gathering.shared)return;for(const p of dogs){if(p.call){p.path=[];p.call=p.wantPet=false}p.pet=0}}
 window.addEventListener('keydown',e=>{if(e.key==='Escape')cancel()})
-return {update,pick,cancel,pets,clearRoutes,giveWay}
+return {update,snapshot,solo,pick,cancel,pets,clearRoutes,giveWay}
 })()
-
-

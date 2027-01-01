@@ -514,10 +514,17 @@ yardCar=(()=>{
      if(px>13.83||pz<.48||pz>25.02||px<1.26-.061*pz&&(pz<21.73||px< -2.56))return '前后有遮挡，换个方向'
    }
    if(obs.some(([u,v,r])=>distance(u,v,b,i,j)<Math.max(.16,r-.115)))return '靠近障碍物，已停车'
+   for(const p of gathering.others.values()){
+     if(!p.pos||p.pos[4])continue
+     const [u,v]=p.pos,d=distance(u,v,b,i,j)
+     if(d<.43&&d<distance(u,v)-.000001)return '前方有人，已停车'
+   }
    for(const p of yardLife.pets){
      const d=distance(p.i,p.j,b,i,j)
      if(d<(p.isDog?.58:.37)&&d<distance(p.i,p.j)-.000001){
-       yardLife.giveWay(p,i,j);return '等小动物走开再开车'
+       if(!gathering.shared)yardLife.giveWay(p,i,j)
+       else if(performance.now()>(p.yieldAt||0)){gathering.send(['yield',p.id]);p.yieldAt=performance.now()+760}
+       return '等小动物走开再开车'
      }
    }
    return ''
@@ -548,22 +555,47 @@ yardCar=(()=>{
    $('viewCar').textContent=views[k%3+1]
    sync();resize()
  }
- function enter(){
+ let target=null
+ function remote(position,snap){
+   const [i,j,b]=position
+   if(!snap&&hypot(i-cx,j-cz)<2){target=position;return}
+   target=null
+   const changed=hypot(cx-i,cz-j)>.001||abs(yaw-b)>.001
+   if(!changed)return
+   cx=i;cz=j;yaw=b;speed=steer=0;sync();routeGrid=null
+   if(!mode&&occupied(x,z)){
+     gathering.release();stopWalk();[x,z]=stepOut();y=h+elev(x,z)
+   }
+ }
+ function interpolate(dt){
+   if(!target)return
+   const [i,j,b]=target,k=1-Math.exp(-dt*16)
+   const roll=((i-cx)*sin(yaw)-(j-cz)*cos(yaw))*k
+   cx+=(i-cx)*k;cz+=(j-cz)*k
+   yaw+=atan(b-yaw)*k
+   routeGrid=null;sync(roll)
+ }
+ function atan(b){return Math.atan2(sin(b),cos(b))}
+ function enter(granted=false){
    if(mode||album>=0)return
+   if(granted!==true&&gathering.ride())return
+   target=null
    gathering.release();stopWalk();yardLife.cancel();release()
    document.body.classList.remove('hide');document.body.classList.add('inCar')
    $('hint').hidden=true;panel.hidden=false;idx=-1
    setView(1);camera()
    notice('拖动看内饰 · 按住前进，松手停车')
  }
- function exit(silent=false){
+ function exit(silent=false,forced=false){
    if(!mode)return
+   if(!forced)gathering.parkCar()
    release();mode=0;panel.hidden=true;document.body.classList.remove('inCar')
    ;[x,z]=stepOut();h=1.57;y=h+elev(x,z);a=Math.atan2(cx-x,z-cz);pitch=-.34
    idx=-1;routeGrid=null;yardLife.clearRoutes();walkMenu();sync();resize()
    if(!silent)notice('已下车 · 轻点车辆可再上车')
  }
  function resetCar(){
+   if([...gathering.others.values()].some(p=>p.pos&&distance(p.pos[0],p.pos[1],park[2],park[0],park[1])<.4)){notice('门洞里有人，请稍等');return}
    if(yardLife.pets.some(p=>distance(p.i,p.j,park[2],park[0],park[1])<.4)){notice('门洞里有小动物，请稍等');return}
    release();[cx,cz,yaw]=park;routeGrid=null;yardLife.clearRoutes();setView(1);notice('已停回大门')
  }
@@ -612,7 +644,7 @@ yardCar=(()=>{
    if(!ray.intersectObject(car.body,true).length)return false
    enter();return true
  }
- $('ride').onclick=enter;$('exitCar').onclick=()=>exit();$('parkCar').onclick=resetCar
+ $('ride').onclick=()=>enter();$('exitCar').onclick=()=>exit();$('parkCar').onclick=resetCar
  $('viewCar').onclick=()=>setView(mode%3+1)
  $('seat').onclick=()=>setView(mode)
  for(const b of panel.querySelectorAll('[data-drive]')){
@@ -624,8 +656,6 @@ yardCar=(()=>{
  window.addEventListener('blur',()=>{if(mode)release()})
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode)release()})
  sync()
- return {enter,exit,occupied,update,pick,resetCar,stepOut,setView,collision,
+ return {enter,exit,remote,interpolate,occupied,update,pick,resetCar,stepOut,setView,collision,
    capture:car.reflection,get driving(){return mode>0},get state(){return {cx,cz,yaw,mode,speed,steer}}}
 })()
-
-

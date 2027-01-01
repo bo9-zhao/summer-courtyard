@@ -1002,6 +1002,9 @@ function buttons(p){
   add(p.name+'  ‹',()=>buttons(null),'who')
   add('摸摸',()=>call(p,true),'touch')
   add(p.follow?'自由走动':'跟着我',()=>{
+    if(gathering.send(['pet',p.id,p.follow?0:3])){
+      notice(p.name+(p.follow?'自己去玩了':'会跟着你走'));closePanel();return
+    }
     p.follow=!p.follow;p.path=[];p.timer=0;p.wait=.3;p.call=false;p.wantPet=false;p.stay=0;focus=null
     notice(p.name+(p.follow?'会跟着你走':'自己去玩了'));closePanel()
   })
@@ -1010,6 +1013,9 @@ function buttons(p){
 }
 summon.onclick=()=>{if(panel.hidden)buttons(null);else closePanel()}
 function call(p,pet){
+ if(gathering.send(['pet',p.id,pet?2:1])){
+   stopWalk();focus=p;notice(p.name+(pet?' · 过来摸摸':' · 过来'));return
+ }
  if(!pet)yardSound.answer(p)
  stopWalk();p.timer=0;p.path=[];p.call=true;p.callAngle=a;p.wantPet=pet;p.pet=0;focus=p
  notice(p.name+(pet?' · 过来摸摸':' · 过来'))
@@ -1025,9 +1031,9 @@ function pick(ray){
   }
  }
  if(!hits.length){closePanel();focus=null;return false}
- let p=hits.sort((a,b)=>a[0]-b[0])[0][1];stopWalk();yardSound.answer(p)
+ let p=hits.sort((a,b)=>a[0]-b[0])[0][1];stopWalk();if(!gathering.send(['pet',p.id,5]))yardSound.answer(p)
  if(!p.isDog){closePanel();focus=null;return true}
- buttons(p);p.path=[];p.stay=8;p.timer=0
+ buttons(p);if(gathering.shared)return true;p.path=[];p.stay=8;p.timer=0
  return true
 }
 function destination(p){
@@ -1049,7 +1055,47 @@ function wander(p){
  // A pet leaving a doorway can find its way back around the columns.
  p.path=findPath(p.i,p.j,7.4,15.4);p.wait=1
 }
+function solo(){
+ closePanel();focus=null;clearRoutes()
+ for(const p of pets){
+   p.owner=p.action=p.pet=0;p.net=null;p.call=p.follow=p.wantPet=false;p.wait=1
+ }
+}
+function snapshot(animals,t,me,initial){
+ if(initial)solo()
+ time=t
+ for(const [i,data] of animals.entries()){
+   const p=pets[i],[u,v,b,phase,pace,pet,look,owner,action]=data
+   const follow=owner===me&&action===3
+   if(pet&&!p.pet&&owner===me)notice(p.name+'蹭了蹭你的手  ♥')
+   if(p===focus&&(owner!==me||action===4))focus=null
+   const changed=p.follow!==follow
+   Object.assign(p,{net:data,owner,action,follow,pet})
+   if(initial||performance.now()-lastDisplayed>340||hypot(u-p.i,v-p.j)>2.8)Object.assign(p,{i:u,j:v,angle:b,pace,phase})
+   if(changed&&selected===p&&!panel.hidden)buttons(p)
+ }
+}
+let lastDisplayed=0
+function displayShared(dt){
+ lastDisplayed=performance.now()
+ const k=1-Math.exp(-dt*15)
+ time+=dt
+ for(const p of pets){
+   if(!p.net)continue
+   const [i,j,b,phase,pace,pet,look]=p.net
+   p.i+=(i-p.i)*k;p.j+=(j-p.j)*k;p.angle+=delta(b-p.angle)*k
+   p.pace+=(pace-p.pace)*k;p.phase+=delta(phase-p.phase)*k
+   p.root.rotation.y=-p.angle;p.root.position.set(p.i,elev(p.i,p.j),p.j)
+   const still=1-min(1,p.pace*3),sniff=still*(p.isDog?(!look&&p.idle>.47?.65+.14*sin(time*4):0):1)
+   p.shade(p.i,p.j,p.angle,p.size,look,sniff)
+   p.pose(time+p.id*2,p.phase,p.pace,+!!pet,look,sniff,.12*sin(time*1.7+p.id))
+   if(p===focus&&!drag&&!route.length&&!yardCar.driving&&hypot(x-p.i,z-p.j)<2.35){
+     a+=delta(atan2(p.i-x,z-p.j)-a)*(1-Math.exp(-dt*6))
+   }
+ }
+}
 function update(dt){
+ if(gathering.shared){displayShared(dt);return}
  time+=dt
  for(let p of pets){
    const dist=hypot(x-p.i,z-p.j),toward=atan2(z-p.j,x-p.i),seek=!yardCar?.driving&&(p.call||p.follow)
@@ -1107,12 +1153,10 @@ function update(dt){
    p.pose(time+p.id*2,p.phase,p.pace,+!!p.pet,look,sniff,clamp(-delta(toward-p.angle),-.54,.54)*look+.12*sin(time*1.7+p.id))
  }
 }
-function cancel(){focus=null;closePanel();for(const p of dogs){if(p.call){p.path=[];p.call=p.wantPet=false}p.pet=0}}
+function cancel(){focus=null;closePanel();if(gathering.shared)return;for(const p of dogs){if(p.call){p.path=[];p.call=p.wantPet=false}p.pet=0}}
 window.addEventListener('keydown',e=>{if(e.key==='Escape')cancel()})
-return {update,pick,cancel,pets,clearRoutes,giveWay}
+return {update,snapshot,solo,pick,cancel,pets,clearRoutes,giveWay}
 })()
-
-
 // The audio clock stops in the background. Keep only one call in flight.
 const yardSound=(()=>{
  const button=$('sound'),Context=window.AudioContext||window.webkitAudioContext
@@ -1215,6 +1259,21 @@ const yardSound=(()=>{
      nextRooster=5-p.id;crowAt=t+random(24,35)
    }
  }
+ function resetShared(){
+   request=null
+   if(active){active.src.stop();active=null}
+   if(ctx)planEntry(ctx.currentTime)
+ }
+ function shared(id,rate){
+   if(!loaded||muted||ctx.state!=='running'||document.hidden||album>=0)return
+   const p=yardLife.pets[id],perch=perches[id-4]
+   const who=p||{i:perch[0],j:perch[1]},name=p?['dog','pup','crow','crow'][id]:birds[id-4]
+   if(active){
+     active.gain.gain.setTargetAtTime(0,ctx.currentTime,.022)
+     active.src.stop(ctx.currentTime+.1)
+   }
+   play(name,who,ctx.currentTime+.1,rate)
+ }
  let entered=false
  function update(){
    // Try once when the scene is ready. Touch/keyboard listeners resume
@@ -1224,6 +1283,7 @@ const yardSound=(()=>{
    const t=ctx.currentTime
    if(album>=0){leave();return}
    if(active){if(!active.fading)position(t);return}
+   if(gathering.shared)return
    if(request){
      if(t>=request.at){voice(request.p,t);request=null}
      return
@@ -1245,7 +1305,7 @@ const yardSound=(()=>{
      birdAt=t+random(10,15)
    }
  }
- return {answer,update}
+ return {answer,update,shared,resetShared}
 })()
 // Local model coordinates: lateral, height, forward in metres.
 function makeTiida(){
@@ -1763,10 +1823,17 @@ yardCar=(()=>{
      if(px>13.83||pz<.48||pz>25.02||px<1.26-.061*pz&&(pz<21.73||px< -2.56))return '前后有遮挡，换个方向'
    }
    if(obs.some(([u,v,r])=>distance(u,v,b,i,j)<Math.max(.16,r-.115)))return '靠近障碍物，已停车'
+   for(const p of gathering.others.values()){
+     if(!p.pos||p.pos[4])continue
+     const [u,v]=p.pos,d=distance(u,v,b,i,j)
+     if(d<.43&&d<distance(u,v)-.000001)return '前方有人，已停车'
+   }
    for(const p of yardLife.pets){
      const d=distance(p.i,p.j,b,i,j)
      if(d<(p.isDog?.58:.37)&&d<distance(p.i,p.j)-.000001){
-       yardLife.giveWay(p,i,j);return '等小动物走开再开车'
+       if(!gathering.shared)yardLife.giveWay(p,i,j)
+       else if(performance.now()>(p.yieldAt||0)){gathering.send(['yield',p.id]);p.yieldAt=performance.now()+760}
+       return '等小动物走开再开车'
      }
    }
    return ''
@@ -1797,22 +1864,47 @@ yardCar=(()=>{
    $('viewCar').textContent=views[k%3+1]
    sync();resize()
  }
- function enter(){
+ let target=null
+ function remote(position,snap){
+   const [i,j,b]=position
+   if(!snap&&hypot(i-cx,j-cz)<2){target=position;return}
+   target=null
+   const changed=hypot(cx-i,cz-j)>.001||abs(yaw-b)>.001
+   if(!changed)return
+   cx=i;cz=j;yaw=b;speed=steer=0;sync();routeGrid=null
+   if(!mode&&occupied(x,z)){
+     gathering.release();stopWalk();[x,z]=stepOut();y=h+elev(x,z)
+   }
+ }
+ function interpolate(dt){
+   if(!target)return
+   const [i,j,b]=target,k=1-Math.exp(-dt*16)
+   const roll=((i-cx)*sin(yaw)-(j-cz)*cos(yaw))*k
+   cx+=(i-cx)*k;cz+=(j-cz)*k
+   yaw+=atan(b-yaw)*k
+   routeGrid=null;sync(roll)
+ }
+ function atan(b){return Math.atan2(sin(b),cos(b))}
+ function enter(granted=false){
    if(mode||album>=0)return
+   if(granted!==true&&gathering.ride())return
+   target=null
    gathering.release();stopWalk();yardLife.cancel();release()
    document.body.classList.remove('hide');document.body.classList.add('inCar')
    $('hint').hidden=true;panel.hidden=false;idx=-1
    setView(1);camera()
    notice('拖动看内饰 · 按住前进，松手停车')
  }
- function exit(silent=false){
+ function exit(silent=false,forced=false){
    if(!mode)return
+   if(!forced)gathering.parkCar()
    release();mode=0;panel.hidden=true;document.body.classList.remove('inCar')
    ;[x,z]=stepOut();h=1.57;y=h+elev(x,z);a=Math.atan2(cx-x,z-cz);pitch=-.34
    idx=-1;routeGrid=null;yardLife.clearRoutes();walkMenu();sync();resize()
    if(!silent)notice('已下车 · 轻点车辆可再上车')
  }
  function resetCar(){
+   if([...gathering.others.values()].some(p=>p.pos&&distance(p.pos[0],p.pos[1],park[2],park[0],park[1])<.4)){notice('门洞里有人，请稍等');return}
    if(yardLife.pets.some(p=>distance(p.i,p.j,park[2],park[0],park[1])<.4)){notice('门洞里有小动物，请稍等');return}
    release();[cx,cz,yaw]=park;routeGrid=null;yardLife.clearRoutes();setView(1);notice('已停回大门')
  }
@@ -1861,7 +1953,7 @@ yardCar=(()=>{
    if(!ray.intersectObject(car.body,true).length)return false
    enter();return true
  }
- $('ride').onclick=enter;$('exitCar').onclick=()=>exit();$('parkCar').onclick=resetCar
+ $('ride').onclick=()=>enter();$('exitCar').onclick=()=>exit();$('parkCar').onclick=resetCar
  $('viewCar').onclick=()=>setView(mode%3+1)
  $('seat').onclick=()=>setView(mode)
  for(const b of panel.querySelectorAll('[data-drive]')){
@@ -1873,11 +1965,9 @@ yardCar=(()=>{
  window.addEventListener('blur',()=>{if(mode)release()})
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode)release()})
  sync()
- return {enter,exit,occupied,update,pick,resetCar,stepOut,setView,collision,
+ return {enter,exit,remote,interpolate,occupied,update,pick,resetCar,stepOut,setView,collision,
    capture:car.reflection,get driving(){return mode>0},get state(){return {cx,cz,yaw,mode,speed,steer}}}
 })()
-
-
 // One instanced body per guest, with separate transforms for hips, knees and arms.
 const visitors=['青禾','晚杏','阿蓝','小桃','竹青','木槿','云朵','麦芽']
 const jackets=[0x248378,0xd98738,0x396da6,0xc95857,0x708944,0x865e91,0xd7d3c4,0xd6ac45]
@@ -1986,7 +2076,8 @@ function makeGuest(id,own){
    }
    for(const {shoulder,elbow,sign} of arms){
      shoulder.rotation.z=sign*(.098+.053*stride)
-     shoulder.rotation.x=-.10-.44*sign*swing+.41*sit
+     const pet=sign===1&&yardLife.pets.some(p=>p.pet&&p.owner===id)
+     shoulder.rotation.x=pet?1.01+.15*Math.sin(performance.now()*.009):-.10-.44*sign*swing+.41*sit
      elbow.rotation.x=.24+.21*stride+.86*sit
    }
    rig.updateMatrixWorld(true)
@@ -1997,7 +2088,6 @@ function makeGuest(id,own){
    for(const m of [body,bench,shadow,badge]){if(m!==badge)m.geometry.dispose();m.material.dispose();if(m.isInstancedMesh)m.dispose()}
  }}
 }
-
 // Live, opt-in audio. 40 ms of companded mono at 12 kHz per packet.
 // No recorder, disk writes, analytics or third-party call service.
 function yardVoice(link,onChange){
@@ -2117,6 +2207,41 @@ const gathering=(()=>{
  let guest=makeGuest(1,true),ws=null,online=false,retry=0,timer,pulse,lastSeen=0,phase='连接中'
  let myTalk=0,shot=0,lastSend='',lastRefresh=0,first=true,third=!location.hash,seat=0,before=null
  let prevX=x,prevZ=z,facing=a,lastWalk=0,seatHeading=0
+ // Only one client normally supplies the clock pulse. No client simulates the shared animals.
+ let shared=false,driver=0,clock=0,received=0,clockTimer,claim=false
+ function send(event){
+   if(!shared||!link())return false
+   ws.send(JSON.stringify(event));return true
+ }
+ function pulseWorld(){
+   if(shared&&(clock===guest.id||performance.now()-received>860)&&link()?.bufferedAmount<6000)send(['tick'])
+ }
+ function ride(){
+   if(!shared)return false
+   if(driver&&driver!==guest.id)notice(visitors[driver-1]+' 正在开车')
+   else if(!claim){claim=true;send(['ride'])}
+   return true
+ }
+ function parkCar(){
+   claim=false
+   const {cx,cz,yaw}=yardCar.state
+   send(['park',cx,cz,Math.atan2(Math.sin(yaw),Math.cos(yaw))])
+ }
+ function world(id,[time,animals,owner,car]){
+   const initial=!shared
+   shared=true;clock=id;driver=owner;received=performance.now()
+   if(initial){
+     yardSound.resetShared()
+     clearInterval(clockTimer);clockTimer=setInterval(pulseWorld,138)
+     if(yardCar.driving)yardCar.exit(true,true)
+   }
+   yardLife.snapshot(animals,time,guest.id,initial)
+   if(driver!==guest.id){
+     if(yardCar.driving)yardCar.exit(true,true)
+     yardCar.remote(car,initial||!driver)
+   }
+   $('ride').textContent=driver&&driver!==guest.id?'有人驾车':'上车'
+ }
  function link(){return online&&ws?.readyState===1?ws:null}
  const voice=yardVoice(link,(v,talking)=>{
    if(talking){myTalk=performance.now()+360;return}
@@ -2225,6 +2350,17 @@ const gathering=(()=>{
      return
    }
    const [kind,id,val]=JSON.parse(data)
+   if(kind==='world'){world(id,val);return}
+   if(kind==='sound'){yardSound.shared(id,val);return}
+   if(kind==='busy'){claim=false;notice(visitors[id-1]+' 正在开车');return}
+   if(kind==='petBusy'){notice('它正和别人互动，请稍等');return}
+   if(kind==='keys'){
+     claim=false;driver=id
+     yardCar.remote(val,true)
+     if(album>=0)parkCar()
+     else yardCar.enter(true)
+     return
+   }
    if(kind==='full'){phase='院内已满';refresh();return}
    if(kind==='hello'){
      online=true;retry=0;lastSend=''
@@ -2235,7 +2371,7 @@ const gathering=(()=>{
        const [i,j]=starts[id-1]
        if(room(i,j)){x=prevX=i;z=prevZ=j;idx=-1;walkMenu();a=facing=Math.atan2(9.2-x,z-17.58)}
      }
-     first=false;publish()
+     first=false;publish();ws.send('["sync"]')
    }else if(kind==='join'){add(id);notice(visitors[id-1]+' 进院了')}
    else if(kind==='leave')remove(id)
    else if(kind==='taken'){release();sit();notice('凳子有人了，已换小板凳')}
@@ -2247,7 +2383,12 @@ const gathering=(()=>{
    refresh()
  }
  function close(reconnect){
-   clearTimeout(timer);clearInterval(pulse)
+   clearTimeout(timer);clearInterval(pulse);clearInterval(clockTimer)
+   if(shared){
+     shared=false;driver=clock=0;claim=false
+     if(yardCar.driving)yardCar.exit(true,true)
+     yardLife.solo();yardSound.resetShared();$('ride').textContent='上车'
+   }
    const old=ws;ws=null;online=false;old?.close()
    for(const id of others.keys())remove(id)
    if(voice.mode||voice.loading)voice.end()
@@ -2273,7 +2414,7 @@ const gathering=(()=>{
  window.addEventListener('pageshow',connect)
  window.addEventListener('online',connect)
  function frame(dt,t){
-   const driving=yardCar.driving
+   const driving=yardCar.driving;if(shared&&!driving)yardCar.interpolate(dt)
    if(!Number.isFinite(prevX)){prevX=x;prevZ=z;facing=a}
    const dx=x-prevX,dz=z-prevZ,r=Math.hypot(dx,dz)
    prevX=x;prevZ=z
@@ -2324,9 +2465,8 @@ const gathering=(()=>{
    if(!Number.isFinite(facing))facing=a
    view(third);phase=endpoint?'连接中':'单人';refresh();connect()
  }
- return {start,frame,release,pick,preset,get seated(){return seat},get count(){return others.size+1},get others(){return others},get connected(){return online},get voice(){return voice},get guest(){return guest}}
+ return {start,frame,send,ride,parkCar,get shared(){return shared},get driver(){return driver},release,pick,preset,get seated(){return seat},get count(){return others.size+1},get others(){return others},get connected(){return online},get voice(){return voice},get guest(){return guest}}
 })()
-
 let last=performance.now()
 function tick(t){
  if(!dirty&&!route.length&&!scroll&&!Object.values(keys).some(Boolean)&&t-last<32){requestAnimationFrame(tick);return}

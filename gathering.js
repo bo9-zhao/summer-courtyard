@@ -6,6 +6,41 @@ const gathering=(()=>{
  let guest=makeGuest(1,true),ws=null,online=false,retry=0,timer,pulse,lastSeen=0,phase='连接中'
  let myTalk=0,shot=0,lastSend='',lastRefresh=0,first=true,third=!location.hash,seat=0,before=null
  let prevX=x,prevZ=z,facing=a,lastWalk=0,seatHeading=0
+ // Only one client normally supplies the clock pulse. No client simulates the shared animals.
+ let shared=false,driver=0,clock=0,received=0,clockTimer,claim=false
+ function send(event){
+   if(!shared||!link())return false
+   ws.send(JSON.stringify(event));return true
+ }
+ function pulseWorld(){
+   if(shared&&(clock===guest.id||performance.now()-received>860)&&link()?.bufferedAmount<6000)send(['tick'])
+ }
+ function ride(){
+   if(!shared)return false
+   if(driver&&driver!==guest.id)notice(visitors[driver-1]+' 正在开车')
+   else if(!claim){claim=true;send(['ride'])}
+   return true
+ }
+ function parkCar(){
+   claim=false
+   const {cx,cz,yaw}=yardCar.state
+   send(['park',cx,cz,Math.atan2(Math.sin(yaw),Math.cos(yaw))])
+ }
+ function world(id,[time,animals,owner,car]){
+   const initial=!shared
+   shared=true;clock=id;driver=owner;received=performance.now()
+   if(initial){
+     yardSound.resetShared()
+     clearInterval(clockTimer);clockTimer=setInterval(pulseWorld,138)
+     if(yardCar.driving)yardCar.exit(true,true)
+   }
+   yardLife.snapshot(animals,time,guest.id,initial)
+   if(driver!==guest.id){
+     if(yardCar.driving)yardCar.exit(true,true)
+     yardCar.remote(car,initial||!driver)
+   }
+   $('ride').textContent=driver&&driver!==guest.id?'有人驾车':'上车'
+ }
  function link(){return online&&ws?.readyState===1?ws:null}
  const voice=yardVoice(link,(v,talking)=>{
    if(talking){myTalk=performance.now()+360;return}
@@ -114,6 +149,17 @@ const gathering=(()=>{
      return
    }
    const [kind,id,val]=JSON.parse(data)
+   if(kind==='world'){world(id,val);return}
+   if(kind==='sound'){yardSound.shared(id,val);return}
+   if(kind==='busy'){claim=false;notice(visitors[id-1]+' 正在开车');return}
+   if(kind==='petBusy'){notice('它正和别人互动，请稍等');return}
+   if(kind==='keys'){
+     claim=false;driver=id
+     yardCar.remote(val,true)
+     if(album>=0)parkCar()
+     else yardCar.enter(true)
+     return
+   }
    if(kind==='full'){phase='院内已满';refresh();return}
    if(kind==='hello'){
      online=true;retry=0;lastSend=''
@@ -124,7 +170,7 @@ const gathering=(()=>{
        const [i,j]=starts[id-1]
        if(room(i,j)){x=prevX=i;z=prevZ=j;idx=-1;walkMenu();a=facing=Math.atan2(9.2-x,z-17.58)}
      }
-     first=false;publish()
+     first=false;publish();ws.send('["sync"]')
    }else if(kind==='join'){add(id);notice(visitors[id-1]+' 进院了')}
    else if(kind==='leave')remove(id)
    else if(kind==='taken'){release();sit();notice('凳子有人了，已换小板凳')}
@@ -136,7 +182,12 @@ const gathering=(()=>{
    refresh()
  }
  function close(reconnect){
-   clearTimeout(timer);clearInterval(pulse)
+   clearTimeout(timer);clearInterval(pulse);clearInterval(clockTimer)
+   if(shared){
+     shared=false;driver=clock=0;claim=false
+     if(yardCar.driving)yardCar.exit(true,true)
+     yardLife.solo();yardSound.resetShared();$('ride').textContent='上车'
+   }
    const old=ws;ws=null;online=false;old?.close()
    for(const id of others.keys())remove(id)
    if(voice.mode||voice.loading)voice.end()
@@ -162,7 +213,7 @@ const gathering=(()=>{
  window.addEventListener('pageshow',connect)
  window.addEventListener('online',connect)
  function frame(dt,t){
-   const driving=yardCar.driving
+   const driving=yardCar.driving;if(shared&&!driving)yardCar.interpolate(dt)
    if(!Number.isFinite(prevX)){prevX=x;prevZ=z;facing=a}
    const dx=x-prevX,dz=z-prevZ,r=Math.hypot(dx,dz)
    prevX=x;prevZ=z
@@ -213,6 +264,5 @@ const gathering=(()=>{
    if(!Number.isFinite(facing))facing=a
    view(third);phase=endpoint?'连接中':'单人';refresh();connect()
  }
- return {start,frame,release,pick,preset,get seated(){return seat},get count(){return others.size+1},get others(){return others},get connected(){return online},get voice(){return voice},get guest(){return guest}}
+ return {start,frame,send,ride,parkCar,get shared(){return shared},get driver(){return driver},release,pick,preset,get seated(){return seat},get count(){return others.size+1},get others(){return others},get connected(){return online},get voice(){return voice},get guest(){return guest}}
 })()
-

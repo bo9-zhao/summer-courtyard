@@ -106,7 +106,8 @@ function makeGuest(id,own){
    }
    for(const {shoulder,elbow,sign} of arms){
      shoulder.rotation.z=sign*(.098+.053*stride)
-     shoulder.rotation.x=-.10-.44*sign*swing+.41*sit
+     const pet=sign===1&&yardLife.pets.some(p=>p.pet&&p.owner===id)
+     shoulder.rotation.x=pet?1.01+.15*Math.sin(performance.now()*.009):-.10-.44*sign*swing+.41*sit
      elbow.rotation.x=.24+.21*stride+.86*sit
    }
    rig.updateMatrixWorld(true)
@@ -117,4 +118,3 @@ function makeGuest(id,own){
    for(const m of [body,bench,shadow,badge]){if(m!==badge)m.geometry.dispose();m.material.dispose();if(m.isInstancedMesh)m.dispose()}
  }}
 }
-

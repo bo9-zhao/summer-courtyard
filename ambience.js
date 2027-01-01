@@ -100,6 +100,21 @@ const yardSound=(()=>{
      nextRooster=5-p.id;crowAt=t+random(24,35)
    }
  }
+ function resetShared(){
+   request=null
+   if(active){active.src.stop();active=null}
+   if(ctx)planEntry(ctx.currentTime)
+ }
+ function shared(id,rate){
+   if(!loaded||muted||ctx.state!=='running'||document.hidden||album>=0)return
+   const p=yardLife.pets[id],perch=perches[id-4]
+   const who=p||{i:perch[0],j:perch[1]},name=p?['dog','pup','crow','crow'][id]:birds[id-4]
+   if(active){
+     active.gain.gain.setTargetAtTime(0,ctx.currentTime,.022)
+     active.src.stop(ctx.currentTime+.1)
+   }
+   play(name,who,ctx.currentTime+.1,rate)
+ }
  let entered=false
  function update(){
    // Try once when the scene is ready. Touch/keyboard listeners resume
@@ -109,6 +124,7 @@ const yardSound=(()=>{
    const t=ctx.currentTime
    if(album>=0){leave();return}
    if(active){if(!active.fading)position(t);return}
+   if(gathering.shared)return
    if(request){
      if(t>=request.at){voice(request.p,t);request=null}
      return
@@ -130,5 +146,5 @@ const yardSound=(()=>{
      birdAt=t+random(10,15)
    }
  }
- return {answer,update}
+ return {answer,update,shared,resetShared}
 })()
