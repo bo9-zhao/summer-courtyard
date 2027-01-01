@@ -34,6 +34,7 @@
 | engine.js、courtyard.js | Three.js 初始化、院落建模、地面、屋檐、家具和生活物件 |
 | grove.js、light.js | 树木枝叶、门帘、材质与光照 |
 | navigation.js、pathwalk.js、main.js | 视点、分享、交互、路径、碰撞和渲染循环 |
+| ambience.js、sounds.json | 院子环境音调度、音量与方向、七段内嵌 MP3（由 Sound 生成并剪辑） |
 | pets.js | 两只狗、两只公鸡的几何、动画、行为与交互 |
 | scene.json | 建筑与地面几何、705 条表面记录、门、碰撞和晾衣数据。m 留空供构建时注入贴图 |
 | textures.json | 完整的 99 张运行时 WebP，以素材名为键保存原始图片字节的 Base64 数据 |

@@ -19,3 +19,9 @@
 @media(min-width:751px){#hint:not([hidden]){bottom:auto;top:24%}}
 @media(max-height:550px){#hint:not([hidden]){display:none}}
 #stop:not([hidden])+#hint,.album #hint,.hide #hint{display:none}
+
+#sound{vertical-align:middle;line-height:0;padding:11px}
+#sound[aria-pressed=true] .offAir,#sound[aria-pressed=false] .onAir{display:none}
+header>div:last-child{display:flex;align-items:center}
+@media(max-width:380px){header{padding-inline:7px}header button{padding:10px 6px;font-size:13px}#sound{padding:10px}}
+@media(max-width:340px){header button{padding:9px 4px;font-size:12px}#sound{padding:9px}}

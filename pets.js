@@ -291,6 +291,7 @@ function buttons(p){
 }
 summon.onclick=()=>{if(panel.hidden)buttons(null);else closePanel()}
 function call(p,pet){
+ if(!pet)yardSound.answer(p)
  stopWalk();p.timer=0;p.path=[];p.call=true;p.callAngle=a;p.wantPet=pet;p.pet=0;focus=p
  notice(p.name+(pet?' · 过来摸摸':' · 过来'))
 }

@@ -2,6 +2,7 @@ let last=performance.now()
 function tick(t){
  if(!dirty&&!route.length&&!scroll&&!Object.values(keys).some(Boolean)&&t-last<32){requestAnimationFrame(tick);return}
  let dt=Math.min(.16,(t-last)/1000);last=t
+ yardSound.update()
  if(album<0){
  let fw=!!(keys.w||keys.arrowup)-!!(keys.s||keys.arrowdown),side=!!keys.d-!!keys.a,turn=!!keys.arrowright-!!keys.arrowleft
  if(turn){a+=turn*dt*1.32;dirty=true}
