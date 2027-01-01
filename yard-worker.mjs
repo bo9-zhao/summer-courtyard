@@ -1,3 +1,4 @@
+import {bedObstacles,newGarden,tendPlot} from './garden-rules.mjs'
 import {Door} from './door.mjs'
 // Dedicated to the one shared courtyard. No voice or position history is stored.
 const ALLOWED=['https://summer-courtyard.pages.dev']
@@ -15,6 +16,7 @@ export default {
 // Authoritative simulation. Clients only request elapsed-time updates and actions.
 // Collision field sampled from the courtyard after tree, bench and pump placement.
 const {W,Tp,F,R,gate,obs}={"W":16.18732,"Tp":14.15273,"R":9.24047,"F":22.13556,"gate":{"z":23.385,"w":1.735,"d":3.32},"obs":[[14.15273,12.46424,0.28],[14.15273,15.68802,0.28],[14.15273,18.91179,0.28],[14.15273,22.13556,0.28],[13.81273,22.62,0.5],[5.92877,11.15,0.425],[11.65539,18.88889,0.345],[11.54,15.68,0.339],[9.1,19.17779,0.385],[4.63,17.25,0.31],[2.02,14.45,0.336],[8.81,12.36,0.303],[10.5,6.79,0.379],[5.23,4.56,0.41],[1.71,19.51,0.54],[14.61,16.56,0.44],[14.65,17.12,0.46],[14.65,17.68,0.46],[14.65,18.15,0.41],[14.26,16.42,0.43],[15.49732,13.15,0.84],[5.40282,19.17779,0.58],[9.63,20.57,0.75],[9.66,19.72,0.38],[9.44,21.49,0.46],[6.1,24.5,0.84],[0.74,17.9,0.56],[1.74,5.49,0.56],[15.72732,10.81047,0.56],[15.78732,13.02424,0.56],[15.78732,16.13934,0.56],[0.58645,13.07,0.349]]}
+bedObstacles(obs)
 const {sin,cos,hypot,atan2,abs,min,max,random,PI}=Math
 const shrubs=[[5.93,11.15],[9.1,11.5],[11.48,9.76],[3.9,9.32],[7.89,8.5],[12,8.23],[3,4.57]]
 const park=[-.19,22.77,PI/2],initial=[[10.86,17.09,2.68],[11.21,18.27,-2.37],[12.41,16.01,2.54],[12.97,18.97,-2.3]]
@@ -148,6 +150,10 @@ export class Yard {
  constructor(ctx,env){
    this.door=new Door(ctx,env)
    this.ctx=ctx
+   const sql=ctx.storage.sql
+   sql.exec('CREATE TABLE IF NOT EXISTS garden (id INTEGER PRIMARY KEY, plots TEXT NOT NULL)')
+   const saved=sql.exec('SELECT plots FROM garden WHERE id=1').toArray()[0]
+   this.plots=saved?JSON.parse(saved.plots):newGarden()
    this.people=new Map();this.saved=0
    for(const ws of ctx.getWebSockets()){
      const state=ws.deserializeAttachment()
@@ -203,11 +209,24 @@ export class Yard {
      if(p.live)return
      this.world??=new World()
      p.live=true;this.persist(ws,p)
+     this.send(ws,JSON.stringify(["garden",this.plots,Date.now()]))
      this.send(ws,JSON.stringify(this.world.packet(this.clock())))
      return
    }
    if(!p.live)return
    const w=this.world,s=w.s
+   if(cmd==='garden'){
+     const now=Date.now(),slot=Number.isInteger(i)&&i>=0&&i<6?i:-1
+     const next=tendPlot(this.plots[slot],n,msg[3],now)
+     if(!next||now-(user.lastGarden||0)<320||p.pos?.[4]){
+       this.send(ws,JSON.stringify(['garden',this.plots,now,-1]));return
+     }
+     const plots=this.plots.slice();plots[slot]=next
+     this.ctx.storage.sql.exec('INSERT OR REPLACE INTO garden VALUES(1,?)',JSON.stringify(plots))
+     user.lastGarden=now;this.plots=plots
+     this.emit(['garden',plots,now,slot,n,p.id])
+     return
+   }
    if(cmd==='tick'){this.advance();return}
    if(cmd==='pet'&&Number.isInteger(i)&&i>=0&&i<=3&&p.pos&&!p.pos[4]){
      if(n===5){this.sound(i);return}

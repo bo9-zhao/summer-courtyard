@@ -1,6 +1,6 @@
 
 
-for(let i=0;i<35;i++){let x=1.7+rand()*14,z=rand()*1.5;card('woods2',x,-.12,z,1+rand()*1.64,.68+rand()*.73,rand()*2,0x96ad82);shadow(x,z,1.82,1.1,.62)}
+for(let i=0;i<35;i++){let x=1.7+rand()*14,z=.18+rand()*.53;card('woods2',x,-.12,z,1+rand()*1.64,.68+rand()*.73,(rand()-.5)*.91,0x96ad82);shadow(x,z,1.82,1.1,.62)}
 for(let i=0;i<75;i++){
  let [x,z,rad]=[[X,Z,2],[4,5,2.1],[11,12,1.02],[4,6,2.9],[2,10,1.35],[9.6,3,3.3]][i%6],a=rand()*6.28,d=rand()*rad
  x+=Math.cos(a)*d;z+=Math.sin(a)*d*.63

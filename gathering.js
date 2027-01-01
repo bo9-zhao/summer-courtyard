@@ -148,7 +148,8 @@ const gathering=(()=>{
      if(p?.voice===2&&voice.mode){p.talk=performance.now()+390;voice.play(b)}
      return
    }
-   const [kind,id,val]=JSON.parse(data)
+   const [kind,id,val,...meta]=JSON.parse(data)
+   if(kind==='garden'){garden.receive(id,val,...meta);return}
    if(kind==='world'){world(id,val);return}
    if(kind==='sound'){yardSound.shared(id,val);return}
    if(kind==='busy'){claim=false;notice(visitors[id-1]+' 正在开车');return}
@@ -182,6 +183,7 @@ const gathering=(()=>{
    refresh()
  }
  function close(reconnect){
+   garden.disconnected()
    clearTimeout(timer);clearInterval(pulse);clearInterval(clockTimer)
    if(shared){
      shared=false;driver=clock=0;claim=false

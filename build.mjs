@@ -34,7 +34,7 @@ for (const [key] of scene.p) assert(Object.hasOwn(assets,key), 'Missing texture:
 const data = raw.replace(/"(?:\\.|[^"\\])*"|\s+/g, token => token.startsWith('"') ? token : '')
   .replace('"m":{}', () => '"m":' + JSON.stringify(assets))
 assert.deepEqual(JSON.parse(data).m, assets)
-const files = ['engine.js','grove.js','courtyard.js','light.js','navigation.js','pathwalk.js','pets.js','ambience.js','tiida.js','guests.js','voice.js','gathering.js','owner.js','main.js']
+const files = ['engine.js','grove.js','courtyard.js','light.js','navigation.js','pathwalk.js','pets.js','ambience.js','tiida.js','guests.js','voice.js','gathering.js','owner.js','garden.js','main.js']
 const sounds=JSON.parse(read('sounds.json'))
 for(const name of ['dog','pup','crow','twig','leaf','tree','bough']){
   const clip=Buffer.from(sounds[name],'base64')
@@ -42,7 +42,7 @@ for(const name of ['dog','pup','crow','twig','leaf','tree','bough']){
 }
 const panels=JSON.parse(read('panels.json'))
 for(const name of ['nose','tail','lamp']) assert(panels[name].startsWith(prefix))
-const parts = {PANELS:JSON.stringify(panels),SOUNDS:JSON.stringify(sounds),STYLE:read('style.css'),THREE:read('three.min.js'),SCENE:data,GAME:files.map(read).join('')}
+const parts = {PANELS:JSON.stringify(panels),SOUNDS:JSON.stringify(sounds),STYLE:read('style.css'),THREE:read('three.min.js'),SCENE:data,GAME:read('garden-rules.mjs').replace(/^export /gm,'')+'\n'+files.map(read).join('\n')}
 new Script(parts.THREE, {filename:'three.min.js'})
 new Script('const data='+data+';\n'+parts.GAME, {filename:'game.js'})
 const output = read('template.html').replace(/\{\{([A-Z]+)\}\}/g, (_,k) => {

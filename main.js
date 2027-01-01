@@ -1,5 +1,6 @@
 let last=performance.now()
 function tick(t){
+ garden.frame(t)
  if(!dirty&&!route.length&&!scroll&&!Object.values(keys).some(Boolean)&&t-last<32){requestAnimationFrame(tick);return}
  let dt=Math.min(.16,(t-last)/1000);last=t
  yardSound.update()
@@ -23,7 +24,7 @@ function tick(t){
  }
  requestAnimationFrame(tick)
 }
-function openView(){let target={"#curtain":8,"#porch":3,"#pump":2,"#door":5,"#gate":6,"#home":7}[location.hash];if(target===undefined)reset();else go(target)}
+function openView(){let target={"#garden":9,"#curtain":8,"#porch":3,"#pump":2,"#door":5,"#gate":6,"#home":7}[location.hash];if(target===undefined)reset();else go(target)}
 window.addEventListener('hashchange',()=>{openView()})
 openView();Promise.all(ready).then(()=>{$('load').remove();yardCar.capture();gathering.start();setTimeout(()=>$('hint').hidden=true,6800);dirty=true;tick(performance.now())}).catch(()=>{$('load').textContent='贴图加载失败，请重新打开文件。'})
 

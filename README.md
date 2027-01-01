@@ -2,7 +2,7 @@
 
 目前以此节为准。index.html 是门口，welcome.jpg 是本项目渲染的封面。GitHub Pages 入口转至主站，统一使用主站的屋主身份。node build.mjs 构建 dist，离线单机可打开 dist/game.html。本地多人测试请只在回环地址运行 wrangler dev --local --ip 127.0.0.1 --port 8792 --var PREVIEW:loopback，并从回环地址提供 game.html。不要将本机预览开关部署到线上。
 
-线上先更新原有 Worker（含 door.mjs、yard-worker.mjs），再将 dist 的六个文件一起发布到原 Cloudflare Pages，保留原微信验证文件。_routes.json 和 _worker.js 必须随包发布，正常公开路径只有门口、封面、微信验证。门牌验证、设备批准、会话与 WebSocket 在 Durable Object 校验，验证失败不进入多人房间。每次重新打开，访客需重新输入。切回同一页面凭临时 Cookie 重连。改号令旧访客会话失效，当前连接不强制中断。
+线上先更新原有 Worker（含 door.mjs、yard-worker.mjs、garden-rules.mjs），再将 dist 的六个文件一起发布到原 Cloudflare Pages，保留原微信验证文件。_routes.json 和 _worker.js 必须随包发布，正常公开路径只有门口、封面、微信验证。门牌验证、设备批准、会话与 WebSocket 在 Durable Object 校验，验证失败不进入多人房间。每次重新打开，访客需重新输入。切回同一页面凭临时 Cookie 重连。改号令旧访客会话失效，当前连接不强制中断。
 
 门牌与会话数据存于房间 SQLite。沿用服务器机密 OWNER_SHA、INITIAL_SHA 和 DOOR_SALT。切勿重建已有房间、覆盖这些值或上传私有凭据。屋主设备通过独立的管理设备批准，有效期一年，管理入口在人数面板。默认门牌不用于屋主授权。公开过的源码、历史静态站点和单机版仍有副本。
 
@@ -71,3 +71,9 @@ guests.js 绘制人物，gathering.js 管理视角、座位与房间，voice.js 
 联机后端为单独的 Cloudflare Worker。yard-worker.mjs 和 wrangler.jsonc 需要用 Wrangler 4 部署，配置一个 SQLite Durable Object 类，房间仅使用当前 WebSocket 附件。不要将令牌放在仓库或网页。仅更新静态页面不会更新后端。若更换地址，请同步修改 gathering.js 中的连接地址和后端的允许来源后重新构建。通过 wrangler dev --local --port 8792 启动房间，用本地 HTTP 服务打开 dist，前端在 localhost 或 127.0.0.1 自动连接本地端口。
 
 线上客户端统一连接 wss://summer-courtyard.pages.dev/yard 。Cloudflare Pages 部署 dist 目录时应包含 _routes.json 和 _worker.js，由 /yard 转发握手给 summer-courtyard-live 房间。GitHub Pages 仅提供静态网页。
+
+## 菜园和小花园
+
+选「菜园」或点地块进入，箭头换地，空地可选番茄、小白菜、格桑花或向日葵。浇水后等 8 秒再浇一次，12 秒后可收菜或采花。访客共同照料六块地。退出面板后可在地块间走动。
+
+garden-rules.mjs 定义六块地、通行范围和种植规则，构建时也会装入 game.html。房间把种类、浇水次数、下次可操作时间和版本号保存在同一 Durable Object 的 garden 表，收到旧版本操作时返回最新状态。新版本请先部署 Worker 再更新 Pages。联网中断时暂时停用操作。直接以文件方式打开 dist/game.html 可玩独立的本地菜园，使用浏览器本地存储。

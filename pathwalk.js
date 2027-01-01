@@ -56,7 +56,7 @@ function travel(tx,tz){
 function tapGround(ex,ey){
  const ray=new T.Raycaster()
  cam.updateMatrixWorld();ray.setFromCamera({x:ex/innerWidth*2-1,y:1-ey/innerHeight*2},cam)
- if(yardCar.driving||yardCar.pick(ray)||yardLife.pick(ray)||gathering.pick(ray))return;const d=ray.ray.direction
+ if(yardCar.driving||garden.pick(ray)||yardCar.pick(ray)||yardLife.pick(ray)||gathering.pick(ray))return;garden.close();const d=ray.ray.direction
  if(d.y>=-.026){notice('轻点脚下的路面即可走过去');return}
  let t=-cam.position.y/d.y,tx=cam.position.x+t*d.x,tz=cam.position.z+t*d.z
  const dy=elev(tx,tz)||(tz>=24&&tx>=1.2?.035:0)

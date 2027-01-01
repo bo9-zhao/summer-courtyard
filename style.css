@@ -104,3 +104,20 @@ body.inCar #lounge{top:auto;bottom:calc(134px + env(safe-area-inset-bottom))}
 #ownerDialog p{font-size:13px;line-height:1.65;color:#dfebdc;margin:6px 0 10px}
 #ownerDialog form button{background:#ffe2ae;color:#14261b;padding-inline:18px}
 #ownerNote{display:block;color:#fbe1ac;font-size:14px;margin:6px 0}#forgetDevice{font-size:13px;background:none;border:0;opacity:.85;padding-left:0}
+
+#planting{position:fixed;z-index:7;left:50%;transform:translateX(-50%);bottom:calc(15px + env(safe-area-inset-bottom));width:min(395px,96vw);background:#14261ef2;border:1px solid #fff4;border-radius:22px;padding:10px 12px 13px;box-shadow:0 6px 28px #12230b52;color:#fff9e8}
+.tending footer,.tending #pad,.tending #hint,.hide #planting,.inCar #planting{display:none!important}
+.plotHead,#seeds,#seeds button{display:flex;align-items:center;justify-content:center}
+.plotHead button:hover{color:#fff;background:#ffffff23}
+.plotHead>div{flex:1;text-align:center}
+.plotHead strong{font-size:16px;letter-spacing:1px}
+#plotState{display:block;color:#d2dcc0;font-size:12px;letter-spacing:0;margin-top:3px}
+.plotHead button{width:39px;height:40px;padding:0;font:24px system-ui;background:#ffffff0b}
+#seeds{gap:6px;margin-top:10px}
+#seeds button{gap:6px;min-height:44px;flex:1;margin:0;border:0;padding:7px 2px;background:#ffe1a4;color:#2e311c;font-size:15px;font-weight:bold;border-radius:14px}
+#seeds button:not(:only-child){background:#f7f1df;font-size:14px;flex-direction:column;gap:2px}
+#seeds span{font-size:24px;line-height:1.15}
+#seeds button:disabled{background:#becfb8}
+#seeds button:enabled:hover{background:#ffc567}
+@media(max-width:750px){#nav{display:grid;grid-template-columns:repeat(5,1fr);width:min(390px,98vw)}#nav button{padding:10px 2px;font-size:clamp(12px,3.7vw,14px)}}
+@media(max-height:500px){#planting{bottom:5px;padding:4px 9px;width:min(360px,94vw)}#seeds{margin-top:2px}#seeds button:not(:only-child){flex-direction:row;font-size:12px}#seeds span{font-size:16px}.tending #visitTools,.tending #ride,.tending #summon{display:none}}
