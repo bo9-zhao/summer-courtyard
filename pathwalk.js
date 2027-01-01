@@ -55,7 +55,7 @@ function travel(tx,tz){
 function tapGround(ex,ey){
  const ray=new T.Raycaster()
  cam.updateMatrixWorld();ray.setFromCamera({x:ex/innerWidth*2-1,y:1-ey/innerHeight*2},cam)
- if(yardLife.pick(ray))return;const d=ray.ray.direction
+ if(yardCar.driving||yardCar.pick(ray)||yardLife.pick(ray))return;const d=ray.ray.direction
  if(d.y>=-.026){notice('轻点脚下的路面即可走过去');return}
  let t=-cam.position.y/d.y,tx=x+t*d.x,tz=z+t*d.z
  const dy=elev(tx,tz)||(tz>=24&&tx>=1.2?.035:0)
@@ -104,7 +104,7 @@ if(!document.documentElement.requestFullscreen)$('full').hidden=true
 
 
 
-cv.onwheel=e=>{e.preventDefault();scroll=T.MathUtils.clamp(scroll-e.deltaY*.003,-2.4,2.4)}
+cv.onwheel=e=>{e.preventDefault();if(yardCar.driving)return;scroll=T.MathUtils.clamp(scroll-e.deltaY*.003,-2.4,2.4)}
 for(let b of document.querySelectorAll('[data-k]')){
  b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);keys[b.dataset.k]=1}
  b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>delete keys[b.dataset.k]

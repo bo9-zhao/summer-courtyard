@@ -255,6 +255,17 @@ function findPath(i,j,u,v){
  }
  return out
 }
+function clearRoutes(){
+ graph=null
+ for(const p of pets){p.path=[];p.timer=0}
+}
+function giveWay(p,i,j){
+ const t=atan2(p.j-j,p.i-i)
+ for(const d of [0,1.3,-1.3,.65,-.65]){
+   const u=p.i+1.33*cos(t+d),v=p.j+1.33*sin(t+d)
+   if(free(p.i,p.j,u,v)){p.path=[[u,v]];p.wait=1;return}
+ }
+}
 const delta=b=>atan2(sin(b),cos(b))
 function spawn(id,name,i,j,angle,size){
  const root=group(scene,i,0,j),isDog=id<2
@@ -333,7 +344,7 @@ function wander(p){
 function update(dt){
  time+=dt
  for(let p of pets){
-   const dist=hypot(x-p.i,z-p.j),toward=atan2(z-p.j,x-p.i),seek=p.call||p.follow
+   const dist=hypot(x-p.i,z-p.j),toward=atan2(z-p.j,x-p.i),seek=!yardCar?.driving&&(p.call||p.follow)
    p.timer-=dt;if(!p.path.length)p.wait-=dt;p.stay-=dt;p.pet=max(0,p.pet-dt)
    if(seek&&p.timer<=0&&p.pet<=0){
     p.timer=.48
@@ -368,7 +379,7 @@ function update(dt){
      let rate=seek?min(4.15,max(1.03,d*1.69)):p.isDog?.69+p.id*.07:.34
      speed=min(d/dt,rate)*clamp(1.3-abs(delta(heading-p.angle))*.75,0,1)
      let ds=speed*dt,ni=p.i+cos(heading)*ds,nj=p.j+sin(heading)*ds
-     let blocked=pets.some(q=>q!==p&&hypot(q.i-ni,q.j-nj)<.54*(q.size+p.size)*(q.isDog&&p.isDog?1:.71)&&hypot(q.i-ni,q.j-nj)<hypot(q.i-p.i,q.j-p.j))
+     let blocked=yardCar?.occupied(ni,nj)||pets.some(q=>q!==p&&hypot(q.i-ni,q.j-nj)<.54*(q.size+p.size)*(q.isDog&&p.isDog?1:.71)&&hypot(q.i-ni,q.j-nj)<hypot(q.i-p.i,q.j-p.j))
      if(blocked||(!seek&&hypot(ni-x,nj-z)<.87&&hypot(ni-x,nj-z)<dist)){
        speed=0;p.path=[];p.wait=.4
        if(seek){p.timer=.36;const q=heading+(random()>.5?1:-1)*1.68,u=p.i+.69*cos(q),v=p.j+.69*sin(q);if(free(p.i,p.j,u,v))p.path=[[u,v]]}
@@ -390,7 +401,7 @@ function update(dt){
 }
 function cancel(){focus=null;closePanel();for(const p of dogs){if(p.call){p.path=[];p.call=p.wantPet=false}p.pet=0}}
 window.addEventListener('keydown',e=>{if(e.key==='Escape')cancel()})
-return {update,pick,cancel,pets}
+return {update,pick,cancel,pets,clearRoutes,giveWay}
 })()
 
 

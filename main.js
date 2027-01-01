@@ -3,7 +3,10 @@ function tick(t){
  if(!dirty&&!route.length&&!scroll&&!Object.values(keys).some(Boolean)&&t-last<32){requestAnimationFrame(tick);return}
  let dt=Math.min(.16,(t-last)/1000);last=t
  yardSound.update()
- if(album<0){
+ if(album<0&&yardCar.driving){
+   yardCar.update(dt);yardLife.update(dt)
+   sky.position.copy(cam.position);renderer.render(scene,cam);dirty=false
+ }else if(album<0){
  let fw=!!(keys.w||keys.arrowup)-!!(keys.s||keys.arrowdown),side=!!keys.d-!!keys.a,turn=!!keys.arrowright-!!keys.arrowleft
  if(turn){a+=turn*dt*1.32;dirty=true}
  if(route.length)advance(dt);if(fw||side||scroll){
@@ -21,5 +24,5 @@ function tick(t){
 }
 function openView(){let target={"#curtain":8,"#porch":3,"#pump":2,"#door":5,"#gate":6,"#home":7}[location.hash];if(target===undefined)reset();else go(target)}
 window.addEventListener('hashchange',()=>{openView()})
-openView();Promise.all(ready).then(()=>{$('load').remove();setTimeout(()=>$('hint').hidden=true,6800);dirty=true;tick(performance.now())}).catch(()=>{$('load').textContent='贴图加载失败，请重新打开文件。'})
+openView();Promise.all(ready).then(()=>{$('load').remove();yardCar.capture();setTimeout(()=>$('hint').hidden=true,6800);dirty=true;tick(performance.now())}).catch(()=>{$('load').textContent='贴图加载失败，请重新打开文件。'})
 

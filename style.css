@@ -25,3 +25,23 @@
 header>div:last-child{display:flex;align-items:center}
 @media(max-width:380px){header{padding-inline:7px}header button{padding:10px 6px;font-size:13px}#sound{padding:10px}}
 @media(max-width:340px){header button{padding:9px 4px;font-size:12px}#sound{padding:9px}}
+
+#ride{position:fixed;z-index:5;left:calc(3vw + 91px);top:calc(94px + env(safe-area-inset-top));display:flex;align-items:center;gap:6px;font-size:14px;padding:9px 14px}
+#summon[aria-expanded=true]~#ride,.hide #ride,.album #ride,.inCar #ride,.inCar #summon,.inCar footer,.inCar #pad,.inCar #clean,.inCar #album,.inCar #hint,.inCar #leave{display:none!important}
+#driving{position:fixed;inset:0;z-index:3;pointer-events:none;touch-action:none;-webkit-touch-callout:none}
+.trip,.dash{position:absolute;display:flex;align-items:center;justify-content:center}
+.trip{top:calc(90px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:max-content}
+.trip button,.dash button,#velocity{margin:3px;white-space:nowrap;background:#102322e6;color:#fff;border:1px solid #ffffff4a;box-shadow:0 2px 8px #0003}
+#exitCar,.dash [data-drive=gas]{background:#ffe0ab;color:#302319}
+.dash{bottom:calc(18px + env(safe-area-inset-bottom));left:4vw;right:4vw;justify-content:space-between}
+.dash button{font-weight:bold;min-width:clamp(53px,8vw,82px);height:60px;font-size:16px;border-radius:21px}
+.dash button.down,.trip button:active{background:#f5b872;color:#241707;transform:scale(.94)}
+#velocity{font:600 13px system-ui;padding:9px 13px;border-radius:23px;font-variant-numeric:tabular-nums}
+@media(max-width:750px),(max-height:550px){
+#ride{top:calc(72px + env(safe-area-inset-top))}
+.trip{top:calc(68px + env(safe-area-inset-top))}
+.trip button{font-size:13px;padding:9px 12px}
+.dash{left:2vw;right:2vw}.dash button{padding:0;min-width:clamp(49px,15vw,66px)}
+#velocity{font-size:11px;padding:7px}
+}
+@media(max-height:450px){#ride{top:65px}.trip{top:8px}.inCar header{background:none}.dash{bottom:5px}.inCar h1,.inCar small,.inCar #share{display:none}.inCar #notice{top:59px;font-size:12px;padding:7px 14px}}
