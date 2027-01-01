@@ -13,7 +13,7 @@ main{position:relative;isolation:isolate;display:flex;min-height:100vh;min-heigh
 main:before,main:after{content:"";position:absolute;inset:0;z-index:-1}
 main:before{background:url('welcome.jpg') center 65%/cover no-repeat}
 main:after{background:linear-gradient(#091b12aa,#0b211718 36%,#071c1322 55%,#061811df 86%,#061710)}
-h1{font-family:"STKaiti","Kaiti SC","KaiTi","Noto Serif SC",serif;font-weight:400;font-size:clamp(52px,8vw,80px);letter-spacing:.28em;text-indent:.28em;line-height:1.2;margin:0;text-shadow:0 2px 24px #142618}
+h1{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;font-family:"STKaiti","Kaiti SC","KaiTi","Noto Serif SC",serif;font-weight:400;font-size:clamp(52px,8vw,80px);letter-spacing:.28em;text-indent:.28em;line-height:1.2;margin:0;text-shadow:0 2px 24px #142618}
 header{padding:0 0 18vh}header div{display:flex;align-items:center;gap:13px;justify-content:center;font-size:15px;margin-top:12px;letter-spacing:.4em;text-indent:.4em;text-shadow:0 1px 7px #0f170d}
 header div:before,header div:after{content:"";width:32px;height:1px;background:#e8dabaad}
 section{margin-top:auto;width:min(100%,354px)}button,input{border:0;outline-offset:4px;font:inherit}
@@ -52,7 +52,7 @@ input::placeholder{color:#edeedacc;letter-spacing:.08em;font-size:16px}input:foc
    finally{clearTimeout(timer)}
  }
  function show(t=''){
-   el('entry').hidden=el('pair').hidden=false;el('bind').hidden=true
+   el('entry').hidden=false;el('pair').hidden=true;el('bind').hidden=true
    note(t)
  }
  async function enter(number){
@@ -71,6 +71,19 @@ input::placeholder{color:#edeedacc;letter-spacing:.08em;font-size:16px}input:foc
    }catch{show('暂时连不上院子，请重新打开')}
    finally{busy=false;if(el('openDoor'))el('openDoor').disabled=false}
  }
+ const title=document.querySelector('h1')
+ let hold
+ const cancelHold=()=>clearTimeout(hold)
+ title.oncontextmenu=e=>e.preventDefault()
+ title.onpointerdown=e=>{
+   cancelHold()
+   if(!e.isPrimary||e.button!==0||busy||el('entry').hidden)return
+   hold=setTimeout(()=>{
+     if(title.isConnected&&!document.hidden&&!busy&&!el('entry').hidden)el('pair').hidden=false
+   },5000)
+ }
+ for(const event of ['pointerup','pointercancel','pointerleave','lostpointercapture'])title.addEventListener(event,cancelHold)
+ document.addEventListener('visibilitychange',cancelHold)
  el('entry').onsubmit=e=>{e.preventDefault();enter(el('doorNumber').value)}
  el('back').onclick=()=>{clearInterval(poll);show()}
  el('pair').onclick=async()=>{

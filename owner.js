@@ -12,7 +12,7 @@ if(window.yardOwner){
  <div><input id="newDoor" inputmode="numeric" autocomplete="off" pattern="[0-9]{3,8}" maxlength="8" placeholder="新门牌号" required><button>保存</button></div>
  </form>
  <form id="grantOwner" autocomplete="off"><label for="deviceId">绑定另一台屋主设备</label>
- <p>在你的另一台设备上点「绑定屋主设备」，输入那边显示的编号。批准后该设备也能修改门牌号，只绑定自己的设备。</p>
+ <p>在另一台设备的门牌页长按「回家」5 秒，点「绑定屋主设备」，再在这里输入编号。批准后该设备也能修改门牌号，只绑定自己的设备。</p>
  <div><input id="deviceId" inputmode="numeric" autocomplete="off" maxlength="8" pattern="[0-9]{8}" placeholder="8 位绑定编号" required><button>批准</button></div></form>
  <output id="ownerNote" role="status"></output><button type="button" id="forgetDevice">取消本机免输</button>`
  document.body.append(dialog)
