@@ -1012,11 +1012,18 @@ const yardSound=(()=>{
  const button=$('sound'),Context=window.AudioContext||window.webkitAudioContext
  const key='summer-courtyard-muted',random=(lo,hi)=>lo+Math.random()*(hi-lo)
  let ctx,active,muted=false,loaded=false,request=null,lastVoice=null,lastAt=-Infinity,quiet=0
- let birdAt=0,dogAt=0,crowAt=0,lastBird=-1,nextRooster=2
+ let birdAt=0,dogAt=0,crowAt=0,lastBird=-1,nextRooster=2,nextDog=Math.floor(Math.random()*2)
  const clips={},birds=['twig','leaf','tree','bough']
  const perches=[[5.93,11.15],[11.48,9.76],[9.1,19.18],[12,8.23]]
  const levels={dog:.61,pup:.42,crow:.32,twig:.15,leaf:.12,tree:.17,bough:.14}
  try{muted=localStorage.getItem(key)==='1'}catch{}
+ // Independent, slightly irregular deadlines. Play only the most overdue
+ // call, with a quiet gap after the previous sound. Never replay a backlog.
+ function planEntry(t){
+   dogAt=t+random(.8,1.3)
+   crowAt=t+random(6,7.5)
+   birdAt=t+random(12,14)
+ }
  function paint(){
    const on=!muted&&ctx?.state==='running'
    button.setAttribute('aria-pressed',String(on))
@@ -1034,7 +1041,7 @@ const yardSound=(()=>{
        ctx=new Context()
        ctx.onstatechange=paint
        paint()
-       dogAt=random(.8,1.3);crowAt=random(6,7.5);birdAt=random(13,17)
+       planEntry(ctx.currentTime)
        Promise.all(Object.entries(yardClips).map(([name,b64])=>new Promise(resolve=>{
          const bytes=Uint8Array.from(atob(b64),c=>c.charCodeAt(0))
          ctx.decodeAudioData(bytes.buffer,b=>{clips[name]=b;resolve()},()=>resolve())
@@ -1051,7 +1058,7 @@ const yardSound=(()=>{
    try{localStorage.setItem(key,muted?'1':'0')}catch{}
    if(muted)leave()
    else{
-     if(ctx){dogAt=ctx.currentTime+.65;crowAt=ctx.currentTime+6.5;birdAt=ctx.currentTime+14}
+     if(ctx)planEntry(ctx.currentTime)
      wake();paint()
    }
  }
@@ -1077,7 +1084,7 @@ const yardSound=(()=>{
    position(t)
    src.onended=()=>{if(active?.src===src)active=null;src.disconnect();gain.disconnect();pan?.disconnect()}
    src.start(t)
-   quiet=t+src.buffer.duration/rate+(t<4?3.1:random(5,8))
+   quiet=t+src.buffer.duration/rate+(t<4?3.1:random(3.5,5.5))
  }
  function answer(p){
    wake()
@@ -1096,13 +1103,17 @@ const yardSound=(()=>{
    lastVoice=p;lastAt=t
    if(p.isDog){
      play(p.id===0?'dog':'pup',p,t,random(.92,1.04))
-     dogAt=t+random(36,63)
+     nextDog=1-p.id;dogAt=t+random(16,23)
    }else{
      play('crow',p,t,p.id===2?.96:1.04)
-     nextRooster=5-p.id;crowAt=t+random(78,125)
+     nextRooster=5-p.id;crowAt=t+random(24,35)
    }
  }
+ let entered=false
  function update(){
+   // Try once when the scene is ready. Touch/keyboard listeners resume
+   // automatically if the browser requires an explicit user gesture.
+   if(!entered&&album<0&&!document.hidden){entered=true;if(!ctx)wake()}
    if(!loaded||muted||ctx.state!=='running'||document.hidden)return
    const t=ctx.currentTime
    if(album>=0){leave();return}
@@ -1117,20 +1128,19 @@ const yardSound=(()=>{
    const pets=yardLife.pets
    if(due===dogAt){
      const candidates=pets.filter(p=>p.isDog&&!p.pet&&!p.wantPet)
-     if(candidates.length)voice(candidates[Math.floor(Math.random()*candidates.length)],t)
-     else dogAt=t+10
+     if(candidates.length)voice(candidates.find(p=>p.id===nextDog)||candidates[0],t)
+     else dogAt=t+3
    }else if(due===crowAt){
      voice(pets[nextRooster],t)
    }else{
      lastBird=(lastBird+1+Math.floor(Math.random()*3))%birds.length
      const [i,j]=perches[lastBird]
      play(birds[lastBird],{i,j},t,random(.92,1.05))
-     birdAt=t+random(12,22)
+     birdAt=t+random(10,15)
    }
  }
  return {answer,update}
 })()
-
 let last=performance.now()
 function tick(t){
  if(!dirty&&!route.length&&!scroll&&!Object.values(keys).some(Boolean)&&t-last<32){requestAnimationFrame(tick);return}
