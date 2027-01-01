@@ -44,7 +44,7 @@ header>div:last-child{display:flex;align-items:center}
 .dash{left:2vw;right:2vw}.dash button{padding:0;min-width:clamp(49px,15vw,66px)}
 #velocity{font-size:11px;padding:7px}
 }
-@media(max-height:450px){#ride{top:65px}.trip{top:8px}.inCar header{background:none}.dash{bottom:5px}.inCar h1,.inCar small,.inCar #share{display:none}.inCar #notice{top:59px;font-size:12px;padding:7px 14px}}
+@media(max-height:450px){#ride{top:65px}.trip{top:8px}.inCar header{background:none}.dash{bottom:5px}.inCar h1,.inCar small{display:none}.inCar #notice{top:59px;font-size:12px;padding:7px 14px}}
 
 #visitTools,#callBar,#lounge{position:fixed;z-index:5}
 #visitTools{top:calc(94px + env(safe-area-inset-top));left:calc(3vw + 178px);display:flex;align-items:center}
@@ -192,7 +192,7 @@ body.inCar #tools #callBar{position:fixed;right:3vw;left:auto;top:auto;bottom:ca
 @media(min-width:761px) and (max-width:900px){#lounge{top:116px}}
 @media(max-width:760px){
  body:not(.inCar) header>div:last-child{width:calc(75% - 1.5px);gap:6px}
- body:not(.inCar) header>div:last-child button:not(#sound){padding:0 3px;flex:1}
+ body:not(.inCar) header>div:last-child button{padding:0 3px;flex:1}
  body:not(.inCar) #tools #callBar:has(#micQuick[hidden]) #chatOpen{flex:none;width:calc((100% - 12px)/3)}
 }
 @media(min-width:761px) and (max-width:1100px){

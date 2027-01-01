@@ -12,12 +12,6 @@ function elev(x,z){return z>R&&z<F?.15*T.MathUtils.smoothstep(x,Tp-.48,Tp-.12):0
 function room(x,z){return !yardCar?.occupied(x,z)&&(x>.55+1-z*.061 || passage(x,z))&&x<W-.44&&z>.48&&z<25.1&&(z<=F-.2||x<Tp-.4)&&(z>R||x<Tp-.36||z<R-.38)&&!obs.some(([j,k,r])=>(j-x)**2+(k-z)**2<r*r)}
 function resize(){let asp=innerWidth/innerHeight;cam.aspect=asp;cam.fov=2*Math.atan(Math.min(1.17,Math.max(.52,1.03/asp))*zoom)*180/Math.PI;cam.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);dirty=true}
 function reset(){go(0)}
-$('share').onclick=async()=>{
- const url=location.href.split('#')[0]
- if(navigator.share)try{await navigator.share({title:'回家 · 夏日老院',text:'来院子里走一走',url});return}catch(e){if(e.name==='AbortError')return}
- try{await navigator.clipboard.writeText(url);notice('链接已复制，可以粘贴给朋友了')}catch(e){window.prompt('复制这个链接分享',url)}
-}
-
 $('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()
 $('clean').onclick=$('leave').onclick=()=>document.body.classList.toggle('hide')
 onresize=resize
