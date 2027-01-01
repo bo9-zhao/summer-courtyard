@@ -34,8 +34,8 @@ input::placeholder{color:#edeedacc;letter-spacing:.08em;font-size:16px}input:foc
 <header><h1>回家</h1><div>夏日老院</div></header>
 <section>
 <form id="entry" hidden autocomplete="off">
-<label for="doorNumber">请输入门牌号</label>
-<div class="field"><input id="doorNumber" type="password" inputmode="numeric" maxlength="8" autocomplete="off" pattern="[0-9]{3,8}" required placeholder="门牌号" aria-describedby="msg">
+<label for="doorNumber">请输入门禁密码</label>
+<div class="field"><input id="doorNumber" type="password" inputmode="numeric" maxlength="8" autocomplete="off" pattern="[0-9]{3,8}" required placeholder="门禁密码" aria-describedby="msg">
 <button class="go" id="openDoor">进院<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h17M14 5l7 7-7 7"/></svg></button></div>
 </form>
 <div id="bind" hidden><p>屋主设备绑定</p><output id="pairId"></output><p>请在已绑定的屋主设备上批准此编号。<br>5 分钟内有效，批准后自动进院。</p><button id="back">返回</button></div>
@@ -60,7 +60,7 @@ input::placeholder{color:#edeedacc;letter-spacing:.08em;font-size:16px}input:foc
    busy=true;el('openDoor').disabled=true;note('正在开门…')
    try{
      const r=await api('open',number)
-     if(r.status===401){show(number?'门牌号不对，请再试一次':'');if(number)el('doorNumber').select();return}
+     if(r.status===401){show(number?'门禁密码不对，请再试一次':'');if(number)el('doorNumber').select();return}
      if(r.status===429){show('试得太快了，请稍后再试');return}
      if(!r.ok||!r.headers.get('X-Yard-Role'))throw Error()
      const html=await r.text()
