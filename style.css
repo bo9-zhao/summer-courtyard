@@ -143,3 +143,61 @@ body.hide #callBar #chatOpen,body.hide #chatBox:not([hidden]){display:none}
 @media(max-width:655px){body:not(.inCar) #callBar{top:calc(118px + env(safe-area-inset-top));left:3vw;right:auto}#chatBox:not([hidden]){left:3vw;right:auto}}
 @media(max-width:365px){#callBar button{padding-inline:7px}}
 @media(max-height:450px){#chatBox .visHead{height:29px}#chatBox:not([hidden]){padding:5px 12px}#chatBox #chatStatus{margin:1px 0}}
+/* Align the courtyard controls without blocking gestures between buttons. */
+#tools{position:fixed;inset:calc(94px + env(safe-area-inset-top)) 3vw auto;z-index:5;display:flex;gap:6px;pointer-events:none}
+#tools :is(#summon,#ride,#visitTools,#callBar,#dogPanel){position:static}
+#tools :is(#visitTools,#callBar){gap:6px}
+#tools #callBar{margin-left:auto}
+#tools button:not(#dogPanel button),header button{margin:0;height:40px;padding:0 14px;white-space:nowrap;font-size:14px;background:#11211edb;border-color:#ffffff42}
+#tools button{justify-content:center}
+#tools #gardenGo{display:flex;align-items:center;gap:6px;color:#e5ffc6}
+#tools #gardenGo:hover,#tools #callBar button[aria-expanded=true],#tools #micQuick.live{color:#2d2716;background:#ffe0ab}
+#tools #dogPanel{pointer-events:auto}
+header>div:last-child{gap:6px}
+header #sound{width:40px;padding:0}
+#tools #summon[aria-expanded=true]~#gardenGo,body:is(.hide,.inCar,.album) #tools #gardenGo{display:none}
+body.inCar #tools #callBar{position:fixed;right:3vw;left:auto;top:auto;bottom:calc(86px + env(safe-area-inset-bottom))}
+@media(max-width:900px),(max-height:550px){
+ #tools{top:calc(70px + env(safe-area-inset-top))}
+ #tools button:not(#dogPanel button){font-size:13px;padding:0 9px;height:37px}
+ header{padding:10px 3vw}
+ header button{padding:0 10px;font-size:13px;height:37px}
+ header #sound{width:37px}
+}
+@media(max-width:760px){
+ #tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;top:calc(66px + env(safe-area-inset-top))}
+ #tools #visitTools{grid-column:span 2}
+ #tools #visitTools button{flex:1}
+ #tools #gardenGo{grid-column:1;grid-row:2}
+ #tools #callBar{grid-column:2/-1;grid-row:2;margin:0}
+ #tools #people{flex:2}
+ #tools #chatOpen,#tools #micQuick{flex:1}
+ #tools button:not(#dogPanel button){padding:0 4px;gap:4px;font-size:clamp(12px,3.5vw,14px)}
+ #tools #dogPanel{grid-column:1/-1;justify-self:start}
+ #tools #callBar:has(#micQuick:not([hidden])) button{font-size:12px;padding:0 3px}
+ #tools #callBar:has(#micQuick:not([hidden])) #chatOpen svg{display:none}
+ #lounge{top:calc(153px + env(safe-area-inset-top));max-height:calc(100dvh - 168px - env(safe-area-inset-top))}
+ #nav{display:flex;flex-wrap:wrap;justify-content:center;max-width:96vw;width:min(410px,96vw)}
+ #nav button{flex:1 0 18%;padding:8px 0;margin:0;font-size:clamp(12px,3.6vw,14px)}
+ header>div:last-child{gap:4px}
+ header button{padding:0 clamp(6px,2.6vw,11px)}
+ #notice{top:calc(152px + env(safe-area-inset-top))}
+}
+@media(max-width:760px) and (max-height:450px){
+ .tending #tools #gardenGo{display:none}
+ #lounge{inset:5px 3vw auto auto;max-height:95dvh}
+ #tools{top:60px}
+ #tools button:not(#dogPanel button){height:32px}
+}
+@media(min-width:761px) and (max-width:900px){#lounge{top:116px}}
+@media(max-width:760px){
+ body:not(.inCar) header>div:last-child{width:calc(75% - 1.5px);gap:6px}
+ body:not(.inCar) header>div:last-child button:not(#sound){padding:0 3px;flex:1}
+ body:not(.inCar) #tools #callBar:has(#micQuick[hidden]) #chatOpen{flex:none;width:calc((100% - 12px)/3)}
+}
+@media(min-width:761px) and (max-width:1100px){
+ body:not(.inCar) #tools>:is(#summon,#gardenGo,#ride){flex:1}
+ body:not(.inCar) #tools #visitTools{flex:2}
+ body:not(.inCar) #tools #callBar{flex:2.7}
+ #tools #visitTools button,#tools #callBar button{flex:1}
+}
