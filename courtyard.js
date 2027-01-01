@@ -36,7 +36,7 @@ for(let [x,z] of [[X,Z],[9.1,11.5],[11.48,9.76],[3.9,9.32],[7.89,8.5],[12,8.23],
  }
 }
 
-tube('lineG',[[4.67,2.1,17.25],[8.76,1.89,12.36],[11.69,2.22,15.86],[12.23,2.57,19.13],[9.09,2.27,22.04]],.006)
+tube('lineG',[[4.67,2.1,17.25],[8.76,1.89,12.36],[11.69,2.22,15.86],[12.23,2.57,19.13],[wellTreeX-.055,2.27,wellTreeZ-.08]],.006)
 // Drying line, bowed by the load. UVs remain bound to the folded surfaces when seen from the side.
 function line(t){return [14.71-.12*Math.sin(t*3.14),2.21-.176*Math.sin(3.14*t),15.68+3.23*t]}
 tube('pipe',[[Tp,2.27,R+2*B],...Array.from({length:13},(_,i)=>line(i/12)),[Tp,2.26,R+3*B]],.004)

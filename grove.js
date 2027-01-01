@@ -116,7 +116,29 @@ function grove(x,z,height,reach,dx,dz,radius,species){
 grove(X,Z,9.5,3.43,.07,.04,.185,3)
 grove(A,D,5.05,2.24,.49,.26,.105,2)
 grove(11.54,15.68,4.78,2.38,.14,.29,.099,0)
-grove(9.1,22.08,5.71,2.93,-.13,-.09,.145,1)
+// The tree beside the low table and the pump share a line across the yard.
+const wellTreeX=9.1,wellTreeZ=J
+grove(wellTreeX,wellTreeZ,5.71,2.93,-.13,-.09,.145,1)
+// Move the soft contact shade baked into the paving. Use a fine grid only
+// around the two footprints so the original texture stays untouched.
+{
+ const floor=scene.children.find(o=>o.material?.map===maps.soil)
+ const axis=(lo,hi,limit)=>[0,...Array.from({length:Math.round((hi-lo)*15)+1},(_,i)=>lo+i/15),limit]
+ const xs=axis(7.4,10.8,W),zs=axis(17.5,23.7,26)
+ const pos=[],uv=[],col=[],faces=[]
+ for(const z of zs)for(const x of xs){
+   const k=pos.length/3, w=xs.length
+   const shade=(cx,cz)=>.53*Math.exp(-2.6*((x-cx)**2+(z-cz)**2))
+   const base=1-shade(9.63,20.57)-shade(11.66,18.89)
+   const gain=((base-shade(wellTreeX,wellTreeZ))/(base-shade(9.1,22.08)))**2.15
+   pos.push(x,0,z);uv.push(x/W,1-z/26);col.push(gain,gain,gain)
+   if(k>=w&&k%w)faces.push(k-w-1,k-1,k-w,k-w,k-1,k)
+ }
+ const ground=new T.BufferGeometry()
+ for(const [key,buf,count] of [['position',pos,3],['uv',uv,2],['color',col,3]])ground.setAttribute(key,new T.Float32BufferAttribute(buf,count))
+ ground.setIndex(faces);ground.computeVertexNormals()
+ floor.geometry.dispose();floor.geometry=ground;floor.material.vertexColors=true
+}
 grove(4.63,17.25,4.67,2.11,-.29,-.22,.07,1)
 grove(2.02,14.45,4.62,1.87,-.03,.12,.096,0)
 grove(8.81,12.36,4.7,2.12,-.17,.1,.063,0)

@@ -30,6 +30,8 @@ const path = require('node:path')
     await page.setViewportSize({width:844,height:390})
     await tap('往回看')
     assert(await page.evaluate(()=>idx===4 && visiblePath(10.6,12.53,1.25,13.55)))
+    assert(await page.evaluate(()=>wellTreeZ===J && !room(wellTreeX,J) && room(wellTreeX,22.08)
+      && visiblePath(7.6,22.08,11.5,22.08) && points.every(([,i,j])=>room(i,j))))
     assert.deepEqual(errors,[])
     console.log('OK: 99 textures, 9 views, 4 animals, touch, petting, following, brick path')
   } finally {await browser.close()}
