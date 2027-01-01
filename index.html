@@ -1195,7 +1195,7 @@ function makeTiida(){
  const light=(color,opt={})=>new T.MeshPhongMaterial({color,side,shininess:24,...opt})
  const flat=(color,map=null)=>new T.MeshBasicMaterial({color,map,side})
  const ink=light(0x171a1f),seal=light(0x0a0c11),steel=light(0xa8afb7,{shininess:68}),rubber=light(0x25252a)
- const paint=light(0x101a2a,{specular:0x414554,shininess:75}),glass=light(0x344756,{transparent:true,opacity:.52,depthWrite:false})
+ const paint=light(0x101a2a,{specular:0x414554,shininess:75}),glass=light(0x1a2935,{transparent:true,opacity:.52,depthWrite:false})
  const ivory=light(0xc6b69b),sand=light(0xa5967e),leather=light(0x333338),trim=light(0x686766),lining=light(0xd3caba)
  const wheelParts=[],mirror=light(0x22313c)
  function add(parent,geo,m,u=0,v=0,f=0){
@@ -1247,29 +1247,68 @@ function makeTiida(){
    c.fillStyle='#134587';c.fillRect(0,0,640,204);c.strokeStyle='#bfd0e6';c.lineWidth=5;c.strokeRect(10,10,620,184)
    c.fillStyle='#eeeada';c.textAlign='center';c.font='bold 116px "Microsoft YaHei",sans-serif';c.fillText('夏 日 老 院',320,143)
  })
- // Lower body, arched wheel wells and crowned bonnet.
- const shell=[[-2.205,.71,.825],[-2.15,.797,.94],[-1.98,.846,.977],[-1.65,.853,.986],[-1.46,.863,.996],[-1.25,.857,.995],[-.65,.848,.969],[0,.848,.94],[.9,.85,.913],[1.15,.857,.907],[1.52,.861,.858],[1.82,.849,.809],[2.025,.816,.772],[2.15,.735,.726],[2.205,.577,.704]]
- function line(s,k){
-  let i=1;while(i<shell.length-1&&shell[i][0]<s)i++
-  const a=shell[i-1],b=shell[i];return a[k]+(b[k]-a[k])*(s-a[0])/(b[0]-a[0])
+ // All exterior panels share the same shoulder, wheel arch and bumper stations.
+ // Shape-preserving cubic interpolation keeps the width and roof slopes continuous.
+ const {abs,sqrt,sin,cos,PI,pow}=Math
+ const mix=(a,b,t)=>a+(b-a)*t,sm=(t,a,b)=>T.MathUtils.smoothstep(t,a,b)
+ function loft(rows){
+   return (s,k=1)=>{
+     let i=0
+     while(i<rows.length-2 && rows[i+1][0]<s)i++
+     const slope=n=>(rows[n+1][k]-rows[n][k])/(rows[n+1][0]-rows[n][0])
+     function tangent(n){
+       if(!n)return slope(0)
+       if(n===rows.length-1)return slope(n-1)
+       let a=slope(n-1),b=slope(n)
+       return a*b<=0?0:2*a*b/(a+b)
+     }
+     const a=rows[i],b=rows[i+1],h=b[0]-a[0],t=T.MathUtils.clamp((s-a[0])/h,0,1)
+     return mix(a[k],b[k],t*t*(3-2*t))+h*t*(1-t)*((1-t)*tangent(i)-t*tangent(i+1))
+   }
  }
- const tires=[-1.265,1.335],arch=s=>Math.min(...tires.map(d=>Math.abs(s-d)))
- for(let sign of [-1,1]){
-   grid(body,paint,160,9,(t,q)=>{
-     let s=t*4.41-2.205,d=arch(s),base=d<.351?.311+Math.sqrt(.351**2-d*d):.168+.063*(Math.abs(s)/2.21)**6
-     return [sign*(line(s,1)-.036+.041*Math.sin(q*2.8)-.022*q**6),line(s,2)*(1-q)+base*q,s]
+ const A=-1.88,B=1.795,C=-1.53,D=1.077,tires=[-1.265,1.335]
+ const flank=loft([[A,.837,.958],[-1.64,.856,.99],[C,.863,1],[-1.27,.865,1.007],[-.82,.852,.999],[-.21,.842,.962],[.5,.847,.93],[D,.862,.921],[1.34,.868,.91],[1.57,.861,.877],[B,.843,.832]])
+ const hem=loft([[0,-.068],[.058,-.029],[.119,-.011],[.17,-.009],[.208,-.014],[.34,-.008],[.52,0],[.69,-.004],[.84,-.018],[.942,-.041],[1,-.074]])
+ const sill=s=>.154+.046*sm(abs(s),1.42,1.88)
+ function flankPt(sign,s,t){
+   let d=Math.min(...tires.map(n=>abs(n-s)))
+   let x=flank(s)+hem(t)+.014*Math.exp(-(((d-.345)/.074)**2))*sm(t,.19,.52)
+   return [sign*x,mix(flank(s,2),sill(s),t),s]
+ }
+ function fender(sign,s,y){
+   return flankPt(sign,s,(flank(s,2)-y)/(flank(s,2)-sill(s)))
+ }
+ function seam(sign,arr,r=.004,m=seal){
+   rod(body,m,arr.map(([s,y])=>{const p=fender(sign,s,y);p[0]+=sign*.002;return p}),r)
+ }
+ for(const sign of [-1,1]){
+   const samples=[A,B]
+   for(let i=0;i<=92;i++)samples.push(mix(A,B,i/92))
+   for(const n of tires)for(let i=0;i<=44;i++)samples.push(n+.348*cos(PI*i/44))
+   const rows=[...new Set(samples)].sort((a,b)=>a-b).map(s=>{
+     const d=Math.min(...tires.map(n=>abs(n-s)))
+     const y=d<=.348001?.306+sqrt(Math.max(0,.348**2-d*d)):.154+.152*(1-sm(d,.348,.382))
+     const end=Math.min(1,(flank(s,2)-y)/(flank(s,2)-sill(s)))
+     return Array.from({length:30},(_,i)=>flankPt(sign,s,end*i/29))
    })
-   for(const s of tires){
-    const arc=Array.from({length:23},(_,i)=>[.844*sign,.30+.356*Math.sin(i*Math.PI/22),s+.354*Math.cos(i*Math.PI/22)])
-    rod(body,paint,arc,.019);ball(body,seal,.751*sign,.32,s,.078,.35,.353)
+   patch(body,paint,rows)
+   for(const n of tires){
+     let lip=Array.from({length:43},(_,i)=>fender(sign,n+.348*cos(i*PI/42),.306+.348*sin(i*PI/42)))
+     lip.unshift(fender(sign,n+.38,.171));lip.push(fender(sign,n-.38,.171))
+     rod(body,paint,lip,.011)
+     patch(body,seal,lip.map(([x,y,s])=>[[x,y,s],[.61*sign,y,s]]))
+     // The wheel tub hides the inner door trim at oblique angles.
+     patch(body,seal,lip.map(([x,y,s])=>[[x*.989,y,s],[sign*.789,.302,n]]))
+     ball(body,seal,.716*sign,.316,n,.102,.347,.35)
    }
-   rod(body,paint,[[.82*sign,.18,-.91],[.84*sign,.175,.05],[.82*sign,.18,.981]],.039)
-   for(let s of [-1.02,-.25,.87]){
-     let low=s<-.8?-.89:s
-     rod(body,seal,[[.825*sign,line(s,2),s],[.846*sign,.8,s],[.85*sign,.58,(s+low)/2],[.825*sign,.24,low]],.004)
-   }
-   for(const s of [-.88,-.10]){
-     ball(body,ink,.85*sign,.821,s,.009,.037,.092);ball(body,steel,.863*sign,.83,s,.017,.017,.107)
+   seam(sign,[[-1.153,.998],[-1.089,.868],[-.985,.699],[-.908,.561],[-.862,.31],[-.802,.223],[-.338,.209],[.708,.21],[.817,.237],[.875,.489],[.893,.755],[.882,.925]])
+   seam(sign,[[-.27,.96],[-.245,.82],[-.215,.42],[-.195,.216]])
+   seam(sign,[[-.925,.461],[-.621,.456],[-.219,.457],[.262,.453],[.872,.456]],.009,paint)
+   seam(sign,[[-.89,.192],[-.65,.182],[.33,.18],[.934,.196]],.014,paint)
+   for(const s of [-.876,-.087]){
+     const [x,y]=flankPt(sign,s,.148)
+     ball(body,seal,x,y,s,.008,.036,.095)
+     ball(body,steel,x+.013*sign,y+.005,s,.02,.016,.103)
    }
    for(const s of tires){
     const pivot=group(body,.763*sign,.307,s),w=group(pivot,0,0,0)
@@ -1283,89 +1322,151 @@ function makeTiida(){
      let b=tau*j/8
      box(w,steel,sign*.112,.122*Math.cos(b),-.122*Math.sin(b),.026,.158,.048,.01).rotation.x=b
     }
-    disc(steel,.072,.024,.115);disc(ink,.039,.013,.13)
-    for(let j=0;j<4;j++)ball(w,trim,sign*.128,.054*Math.cos(j*1.57),.054*Math.sin(j*1.57),.009,.01,.01)
+    disc(steel,.072,.024,.115);disc(ink,.042,.013,.13);disc(steel,.029,.01,.139)
+    for(let j=0;j<4;j++)ball(w,trim,sign*.135,.054*Math.cos(j*1.57),.054*Math.sin(j*1.57),.009,.01,.01)
    }
  }
- box(body,seal,0,.255,0,1.53,.2,4.17,.08)
- for(let [start,end] of [[-2.17,-1.441]]){
-   grid(body,paint,32,20,(u,v)=>{
-    const s=start+(end-start)*v,q=u*2-1
-    return [q*(line(s,1)-.035),line(s,2)+.035*(1-q*q),s]
-   })
+ box(body,seal,0,.254,0,1.31,.194,3.85,.06)
+ // Cross sections across both end caps. The hood, fascia and curved bumper
+ // meet at the same parametric edges, including the wrap-around lamp corners.
+ const noseProfile=loft([[0,.823,2.114],[.08,.787,2.148],[.28,.639,2.189],[.402,.564,2.184],[.477,.531,2.219],[.588,.466,2.232],[.764,.315,2.222],[.901,.229,2.192],[1,.173,2.153]])
+ const backProfile=loft([[0,.959,2.119],[.05,.938,2.169],[.115,.885,2.189],[.26,.773,2.181],[.443,.625,2.158],[.544,.54,2.162],[.61,.489,2.212],[.713,.411,2.227],[.927,.218,2.194],[1,.173,2.122]])
+ function cap(front,q,t,raise=0){
+   const s=front?B:A,p=front?noseProfile:backProfile,k=front?1:-1
+   const [w,y]=flankPt(1,s,t),a=abs(q),edge=pow(a,5)
+   const X=q*(1.166-.075*q*q-.091*pow(q,10))
+   const inset=front?.414:.29
+   const d=inset*a*a+(1-inset)*pow(a,6)
+   return [(w+raise)*X,mix(p(t),y,edge)+(front?.027:.009)*q*q*(1-edge)*(1-t),k*mix(p(t,2)+raise,abs(s),d)]
  }
- // The three UV panels contain only the grille, trunk trim and lamp.
- function nose(q,v){
-    return [q*(.810+.022*v),.864-.334*v-.028*q*q,2.149+.11*v-(.264-.102*v)*q*q]
+ const hoodPt=(front,q,t)=>{
+   const v=front?D:C,s=front?B:A
+   const [x,y,f]=cap(front,q,0)
+
+   const mid=1-q*q
+   let g=mix(v,s,t)
+   return [q*(flank(g)-.068)+(x-q*(flank(s)-.068))*t,
+    flank(g,2)+mid*mix(.047,0,t)+(y-flank(s,2))*t+mid*(front?.024:.019)*sin(PI*t)
+       +.013*Math.exp(-(((abs(q)-.813)/.121)**2))*sin(PI*t),
+    g+t*(f-s)+(front?.086:-.073)*mid*(1-t)]
  }
- grid(body,paint,36,12,(u,v)=>{
-    const q=1-2*u,[a,b,c]=nose(q,0)
-    return [a, .953+(b-.953)*v-.032*q*q*(1-v)+.02*Math.sin(Math.PI*v),.94+(c-.94)*v]
- })
- grid(body,photo('nose'),36,10,(u,v)=>[...nose(1-2*u,v),u,.993-v*.99])
- for(const side of [-1,1])grid(body,paint,10,6,(u,v)=>{
-   const [a,b,c]=nose(side,v)
-   return [a*(1-u)+u*side*.848,b*(1-u)+u*(.85-v*.56),c*(1-u)+u*1.76]
- })
- box(body,paint,0,.374,2.016,1.645,.337,.377,.127)
- grid(body,paint,36,5,(u,v)=>{
-    let q=1-2*u,[a,b,c]=nose(q,1)
-    return [a*(1-.023*v),b-(b-.428)*v,c-.028*v]
- })
- box(body,seal,0,.332,2.217,1.13,.166,.042,.02)
- for(let i=0;i<3;i++)box(body,ink,0,.292+i*.05,2.228,1.075,.008,.012)
+ for(const front of [true,false]){
+   grid(body,paint,64,38,(u,v)=>cap(front,u*2-1,v))
+   grid(body,paint,64,24,(u,v)=>hoodPt(front,u*2-1,v))
+   for(const sign of [-1,1]){
+     const ridge=Array.from({length:24},(_,i)=>{
+       let t=i/23,[x,y,s]=hoodPt(front,sign*mix(.935,front?.622:.832,t),t);return [x,y+.002,s]
+     })
+     rod(body,ink,ridge,.0035)
+   }
+ }
+ function band(front,t,q0,q1,r,m,h=.004){
+   rod(body,m,Array.from({length:41},(_,i)=>cap(front,mix(q0,q1,i/40),t,h)),r)
+ }
+ const noseMap=photo('nose')
+ // The top of the photographed grille is a shallow V, with tapered
+ // headlamps reaching over the shoulders on either side.
+ const mask=loft([[0,.54,.159,.476,.995],[.15,.534,.154,.473,.988],[.39,.493,.136,.438,.928],[.625,.43,.099,.386,.813],[.731,.376,.082,.365,.784],[.785,.256,.008,.35,.773],[.831,.024,-.092,.332,.745],[.915,.012,-.142,.31,.717],[.972,.274,-.075,.294,.679],[1,.486,-.005,.277,.604]])
+ function face(q,v){
+   const r=abs(q),m=mask(r,1),t=mix(mask(r,2),mask(r,3),v)
+   const sweep=q*(.851+.149*pow(r,6))
+   let pos=t<0?hoodPt(true,sweep,1+t):cap(true,sweep,t)
+   pos[0]+=.008*q;pos[1]+=.006*(1-sm(t,0,.1));pos[2]+=.007
+   return [...pos,.5-q*.499,1-mix(m,mask(r,4),v)]
+ }
+ grid(body,noseMap,100,20,(u,v)=>face(1-2*u,v))
+ rod(body,seal,Array.from({length:101},(_,i)=>face(1-.02*i,0)),.004)
+ rod(body,ink,Array.from({length:101},(_,i)=>face(1-.02*i,1)),.004)
  for(let sign of [-1,1]){
-   ball(body,seal,sign*.686,.357,2.156,.092,.079,.051)
-   ball(body,trim,sign*.686,.357,2.194,.048,.048,.016)
-   rod(body,paint,[[sign*.798,.526,1.994],[sign*.803,.737,1.96],[sign*.796,.814,1.86]],.016)
+   let fog=group(body,...cap(true,.761*sign,.724,-.023))
+   fog.rotation.y=-sign*.55
+   ball(fog,seal,0,0,.001,.092,.067,.034)
+   ball(fog,trim,0,0,.027,.047,.045,.014)
+   ball(fog,steel,-.007,.009,.039,.026,.018,.004)
  }
- box(body,paint,0,.548,-2.05,1.64,.693,.307,.105)
+ grid(body,seal,32,10,(u,v)=>cap(true,(2*u-1)*(.554-.129*v),.643+.235*v,.009))
+ for(const t of [.698,.774,.844])band(true,t,-(.548-(t-.634)*.48),.548-(t-.634)*.48,.006,leather,.015)
+ band(true,.933,-.516,.516,.008,ink)
  const rearLamp=photo('lamp')
- grid(body,photo('tail'),28,3,(u,v)=>[(u*2-1)*.744,.944-v*.179,-2.231+.033*(u*2-1)**2])
+ grid(body,photo('tail'),48,8,(u,v)=>[...cap(false,(2*u-1)*.808,.055+.202*v,.004),u,1-v])
  for(let sign of [-1,1]){
-   grid(body,rearLamp,12,9,(u,v)=>[sign*(.74+.064*Math.sin(v*2.1)-u*(.042+.252*v)),.925-.345*v,-2.219-.022*u,.21*(1-v)+u*(.12+.80*v),1-v])
-   const mark=texture(320,80,c=>{
+   grid(body,rearLamp,20,15,(u,v)=>{
+     const outer=.839+.157*sm(v,0,.44),inside=.821-.257*v
+     return [...cap(false,sign*mix(outer,inside,u),.072+.457*v,.011),
+       mix(.24*(1-sm(v,0,.38)),.282+.704*v,u),1-v]
+   })
+   const emblem=texture(320,80,c=>{
      c.fillStyle='#d5d7dc';c.font='bold 62px "Microsoft YaHei",Arial';c.textAlign='center'
      c.fillText(sign<0?'T I I D A':'东风日产',160,63)
-   });mark.transparent=true
-   decal(body,mark,sign*.433,.714,-2.221,.207,.052)
+   });emblem.transparent=true
+   grid(body,emblem,10,3,(u,v)=>cap(false,sign*.455+.20*(u-.5),.29+.06*v,.005))
+   const seamPts=Array.from({length:24},(_,i)=>cap(false,sign*(.81-.265*i/23),.068+.454*i/23,.008))
+   rod(body,seal,seamPts,.005)
+   for(let q of [.285,.69]){let [x,y,s]=cap(false,sign*q,.694,.003);ball(body,ink,x,y,s,.016,.016,.008)}
  }
- box(body,paint,0,.375,-2.114,1.658,.31,.265,.113)
+ band(false,.53,-.541,.541,.006,seal)
+ band(false,.932,-.806,.806,.01,ink)
  for(let sign of [-1,1]){
-   box(body,seal,0,sign>0?.409:.641,sign*2.25,.487,.175,.024,.012)
-   decal(body,tag,0,sign>0?.409:.641,sign*2.265,.46,.147).rotation.y=sign>0?Math.PI:0
+   const s=sign>0?2.239:-2.193,y=sign>0?.428:.651
+   box(body,seal,0,y,s,.476,.166,.028,.013)
+   decal(body,tag,0,y,s+sign*.015,.452,.144).rotation.y=sign>0?PI:0
  }
- // Tinted glass, pillars, roof and weather strips.
- const top=[[-1.49,.82,.985],[-.94,.685,1.447],[-.79,.682,1.492],[-.42,.692,1.516],[.114,.671,1.51],[.302,.666,1.473],[1.048,.823,.922]]
- function roof(s,k){
-   let i=1;while(i<top.length-1&&top[i][0]<s)i++
-   let a=top[i-1],b=top[i];return a[k]+(s-a[0])*(b[k]-a[k])/(b[0]-a[0])
+ // Curved roof rails and a raked, bowed windshield. Both end sections
+ // match the corresponding hood and boot lid all the way to the corners.
+ const roof=loft([[C,flank(C)-.068,flank(C,2)],[-1.439,.771,1.026],[-1.234,.721,1.187],[-.994,.685,1.384],[-.83,.672,1.464],[-.641,.666,1.493],[-.272,.665,1.504],[.005,.662,1.492],[.19,.665,1.463],[.347,.677,1.399],[.56,.703,1.254],[.872,.76,1.028],[D,flank(D)-.068,flank(D,2)]])
+ function roofPt(q,s){
+   const bow=1-q*q
+   const shift=.086*sm(s,.05,D)-.073*(1-sm(s,C,-.63))
+   return [q*roof(s),roof(s,2)+.047*bow,s+shift*bow]
  }
- const roofPt=(u,s)=>[(u*2-1)*roof(s,1),roof(s,2)+.043*(1-(u*2-1)**2),s]
- for(let [start,end,m] of [[-1.49,-.94,glass],[-.94,.302,paint],[.302,1.048,glass]]){
-   grid(body,m,26,24,(u,v)=>roofPt(u,start+(end-start)*v))
-   for(let q of [0,1])rod(body,paint,Array.from({length:24},(_,j)=>roofPt(q,start+(end-start)*j/23)),m===paint?.024:.037)
- }
- for(let s of [-1.47,-.94,.3,1.04])rod(body,seal,Array.from({length:12},(_,j)=>roofPt(j/11,s)),.014)
- for(let sign of [-1,1]){
-   const edge=(s,r)=>[sign*((line(s,1)-.029)*r+roof(s,1)*(1-r)),line(s,2)*r+roof(s,2)*(1-r),s]
-   for(let [f,b,m] of [[-1.49,-1.067,paint],[-1.067,-.313,glass],[-.313,-.20,ink],[-.20,.946,glass],[.946,1.048,paint]]){
-    grid(body,m,15,3,(u,v)=>edge(f+(b-f)*u,v))
-    rod(body,seal,[edge(f,0),edge(f,1)],.016)
+ const stations=[[C,-1.426,paint],[-1.426,-.851,glass],[-.851,.229,paint],[.229,.976,glass],[.976,D,paint]]
+ for(let [start,end,m] of stations){
+   grid(body,m,36,25,(u,v)=>roofPt(2*u-1,mix(start,end,v)))
+   if(m===glass)for(let s of [start,end]){
+     rod(body,seal,Array.from({length:35},(_,i)=>roofPt(i/17-1,s)),.012)
    }
-   rod(body,steel,[edge(-1.11,1),edge(-.25,1),edge(.937,1)],.009)
-   rod(body,ink,[[sign*.761,.972,.76],[sign*.902,.999,.72]],.031)
-   box(body,paint,sign*.936,1.012,.74,.198,.132,.145,.06)
-   ball(body,mirror,sign*.936,1.013,.676,.084,.054,.012)
  }
- rod(body,ink,[[0,1.54,-.685],[0,1.704,-.85]],.008)
- ball(body,ink,0,1.55,-.685,.046,.034,.074)
- for(let i of [-.32,.35])rod(body,ink,[[i-.27,.974,1.011],[i,.988,1.012],[i+.286,.97,1.008]],.009)
-
+ for(let sign of [-1,1]){
+   const edge=(s,t)=>[sign*(mix(roof(s),flank(s)-.068,t)+.024*sin(PI*t)),mix(roof(s,2),flank(s,2),t),s]
+   const rimPts=(f,start,end,n=44)=>Array.from({length:n},(_,i)=>f(mix(start,end,i/(n-1))))
+   const belt=s=>edge(s,1)
+   const rail=s=>edge(s,0)
+   rod(body,paint,rimPts(rail,C,D,70),.021)
+   rod(body,ink,rimPts(s=>roofPt(sign*.962,s),-.86,.25),.006)
+   for(const [f,b,m] of [[C,-1.209,paint],[-1.209,-.312,glass],[-.312,-.195,ink],[-.195,.916,glass],[.916,D,paint]]){
+     function bound(u){
+       const s=mix(f,b,u)
+       let shoulder=.041+.022*sm(s,.125,.8)
+       let inset=.049+.13*sm(s,.12,.98)+.044*(1-sm(s,-1.21,-.58))
+       if(f===-1.209)inset+=.735*(1-sqrt(1-(1-u)**10))
+       if(b===.916)inset+=.62*(1-sqrt(1-u**14))
+       return [s,inset,1-shoulder]
+     }
+     if(m===paint){grid(body,m,18,8,(u,v)=>edge(mix(f,b,u),v));continue}
+     const point=(u,t)=>{let [s,a,b]=bound(u);return edge(s,mix(a,b,t))}
+     grid(body,m,44,9,point)
+     grid(body,paint,44,5,(u,v)=>{let [s,t]=bound(u);return edge(s,t*v)})
+     grid(body,paint,44,3,(u,v)=>{let [s,,t]=bound(u);return edge(s,mix(t,1,v))})
+     rod(body,seal,rimPts(u=>point(u,0),0,1,45),.013)
+     rod(body,ink,rimPts(u=>point(u,1),0,1,45),.011)
+     for(let u of [0,1])rod(body,seal,rimPts(t=>point(u,t),0,1,7),.012)
+   }
+   rod(body,steel,rimPts(belt,-1.195,.904),.006)
+   rod(body,paint,rimPts(s=>roofPt(sign*.975,s),.225,.997),.032)
+   rod(body,ink,[[sign*.772,.966,.773],[sign*.902,.993,.714]],.032)
+   ball(body,paint,sign*.929,1.009,.729,.115,.069,.084)
+   ball(body,seal,sign*.929,1.009,.689,.101,.061,.047)
+   ball(body,mirror,sign*.929,1.01,.662,.091,.049,.022)
+ }
+ rod(body,ink,[[0,1.536,-.685],[0,1.691,-.88]],.007)
+ ball(body,ink,0,1.536,-.685,.036,.025,.071)
+ for(let i of [-.397,.416])rod(body,ink,Array.from({length:12},(_,j)=>{
+   const [x,y,s]=roofPt(i-.341+.065*j,.967-.027*j/11);return [x,y+.008,s+.008]
+ }),.008)
  // Interior trim, cushions and adjustable driver view.
  box(cabin,ink,0,.33,-.175,1.54,.107,2.66)
- box(cabin,sand,0,.682,-1.282,1.614,.56,.423,.064)
- box(cabin,lining,0,1.453,-.319,1.30,.038,1.09,.032)
+ box(cabin,sand,0,.682,-1.282,1.258,.56,.423,.064)
+ box(cabin,lining,0,1.437,-.319,1.26,.038,.966,.032)
  // Grain on the cloth and vinyl, with darker lower edges on the door panels.
  for(const m of [ivory,leather,sand,lining]){
    const t=texture(256,256,(c,w,h)=>{
@@ -1398,9 +1499,9 @@ function makeTiida(){
  }
  for(let sign of [-1,1]){
   seat(sign*.378,-.134)
-  box(cabin,sand,sign*.774,.644,-.194,.093,.539,2.235,.044)
-  box(cabin,leather,sign*.767,.885,-.158,.11,.105,2.165,.043)
-  box(cabin,sand,sign*.721,1.153,-.258,.056,.565,.11,.028).rotation.z=sign*.18
+  box(cabin,sand,sign*.74,.683,-.096,.08,.45,1.924,.044)
+  box(cabin,leather,sign*.742,.868,-.158,.098,.097,2.165,.043)
+  box(cabin,sand,sign*.706,1.153,-.258,.047,.565,.098,.028).rotation.z=sign*.18
   for(let s of [.32,-.764]){
     box(cabin,ivory,sign*.717,.727,s,.053,.198,.832,.026)
     box(cabin,trim,sign*.681,.794,s+.243,.03,.062,.169,.013)
@@ -1409,16 +1510,16 @@ function makeTiida(){
     box(cabin,ink,sign*.652,.683,s+.1,.068,.011,.146)
   }
   box(cabin,ivory,sign*.387,1.143,-1.041,.288,.195,.134,.062)
-  box(cabin,ivory,sign*.39,1.419,.197,.475,.032,.165,.015)
+  box(cabin,ivory,sign*.39,1.405,.162,.475,.032,.165,.015)
   rod(cabin,leather,[[sign*.701,1.29,-.279],[sign*.59,.973,-.429],[sign*.664,.535,-.43]],.022)
-  rod(cabin,sand,[[sign*.651,1.455,.294],[sign*.774,.944,1.013]],.039)
+  rod(cabin,sand,[[sign*.636,1.386,.265],[sign*.729,.932,.945]],.031)
  }
- box(cabin,sand,0,.51,-.807,1.486,.193,.507,.089)
- box(cabin,ivory,0,.829,-1.059,1.459,.546,.19,.09).rotation.x=.129
+ box(cabin,sand,0,.51,-.807,1.274,.193,.507,.089)
+ box(cabin,ivory,0,.829,-1.059,1.324,.546,.19,.09).rotation.x=.129
  for(let u of [-.61,-.18,.18,.61])rod(cabin,sand,[[u,.607,-.933],[u,.913,-.965],[u,1.051,-.993]],.005)
- box(cabin,leather,0,.553,.99,1.542,.568,.103)
- box(cabin,sand,0,.701,.799,1.519,.335,.388,.096)
- box(cabin,leather,0,.867,.806,1.583,.144,.503,.07)
+ box(cabin,leather,0,.553,.99,1.28,.568,.103)
+ box(cabin,sand,0,.701,.799,1.295,.335,.388,.096)
+ box(cabin,leather,0,.867,.806,1.528,.144,.465,.07)
  box(cabin,trim,.398,.719,.607,.427,.168,.019,.009)
  box(cabin,ivory,.398,.719,.595,.42,.161,.017,.008)
  box(cabin,trim,.39,.765,.583,.118,.03,.016,.008)
@@ -1507,15 +1608,15 @@ function makeTiida(){
   c.position.set(4,1.37,22.76)
   root.visible=false
   try{c.update(renderer,scene)}catch{renderer.setRenderTarget(null);return}finally{root.visible=true}
-  for(const [m,k] of [[paint,.095],[glass,.59],[steel,.34],[mirror,.91]]){
+  for(const [m,k] of [[paint,.076],[glass,.32],[steel,.34],[mirror,.91]]){
    m.envMap=probe.texture;m.combine=T.MixOperation;m.reflectivity=k;m.needsUpdate=true
   }
  }
  const shade=texture(128,256,(c,w,h)=>{
   for(let i=0;i<19;i++){c.fillStyle='rgba(0,0,0,.105)';c.beginPath();c.rect(5+i,6+i,118-i*2,244-i*2);c.fill()}
  })
- shade.transparent=true;shade.opacity=.54;shade.depthWrite=false
- const shadowMesh=decal(outside,shade,0,.042,0,2.42,5.14);shadowMesh.rotation.x=-Math.PI/2
+ shade.transparent=true;shade.opacity=.82;shade.depthWrite=false
+ const shadowMesh=decal(outside,shade,0,.042,0,2.54,5.35);shadowMesh.rotation.x=-Math.PI/2
  for(const q of wheelParts){
    let m=new T.MeshBasicMaterial({map:sh,color:0x0c0b0a,transparent:true,depthWrite:false})
    decal(outside,m,q.pivot.position.x,.045,-q.pivot.position.z,.59,.91).rotation.x=-Math.PI/2
@@ -1560,7 +1661,7 @@ function makeTiida(){
    needles[0].rotation.z=-2.34-Math.abs(speed)*3.6/200*4.74
    needles[1].rotation.z=-2.34-(.76+Math.abs(speed)*.53)*.59
    seats[0].visible=mode!==1
-   glass.opacity=mode===1||mode===2?.067:.69
+   glass.opacity=mode===1||mode===2?.067:.78
  }
  return {root,body,animate,reflection}
 }
