@@ -2,7 +2,7 @@
 
 目前以此节为准。index.html 是门口，welcome.jpg 是本项目渲染的封面。GitHub Pages 入口转至主站，统一使用主站的屋主身份。node build.mjs 构建 dist，离线单机可打开 dist/game.html。本地多人测试请只在回环地址运行 wrangler dev --local --ip 127.0.0.1 --port 8792 --var PREVIEW:loopback，并从回环地址提供 game.html。不要将本机预览开关部署到线上。
 
-线上先更新原有 Worker（含 door.mjs、yard-worker.mjs、garden-rules.mjs、garden-rules.mjs），再将 dist 的六个文件一起发布到原 Cloudflare Pages，保留原微信验证文件。_routes.json 和 _worker.js 必须随包发布，正常公开路径只有门口、封面、微信验证。门牌验证、设备批准、会话与 WebSocket 在 Durable Object 校验，验证失败不进入多人房间。每次重新打开，访客需重新输入。切回同一页面凭临时 Cookie 重连。改号令旧访客会话失效，当前连接不强制中断。
+线上先更新原有 Worker（含 door.mjs、yard-worker.mjs、garden-rules.mjs、garden-rules.mjs、garden-rules.mjs），再将 dist 的六个文件一起发布到原 Cloudflare Pages，保留原微信验证文件。_routes.json 和 _worker.js 必须随包发布，正常公开路径只有门口、封面、微信验证。门牌验证、设备批准、会话与 WebSocket 在 Durable Object 校验，验证失败不进入多人房间。每次重新打开，访客需重新输入。切回同一页面凭临时 Cookie 重连。改号令旧访客会话失效，当前连接不强制中断。
 
 门牌与会话数据存于房间 SQLite。沿用服务器机密 OWNER_SHA、INITIAL_SHA 和 DOOR_SALT。切勿重建已有房间、覆盖这些值或上传私有凭据。屋主设备通过独立的管理设备批准，有效期一年，管理入口在人数面板。默认门牌不用于屋主授权。公开过的源码、历史静态站点和单机版仍有副本。
 
@@ -74,9 +74,9 @@ guests.js 绘制人物，gathering.js 管理视角、座位与房间，voice.js 
 
 ## 菜园和小花园
 
-选「菜园」或点地块进入，箭头换地，空地可选番茄、小白菜、格桑花或向日葵。浇水后等 8 秒再浇一次，12 秒后可收菜或采花。访客共同照料六块地。退出面板后可在地块间走动。
+选「菜园」或点地块进入，箭头换地，空地可选番茄、小白菜、格桑花或向日葵。基于服务端时间自动成长。小白菜、格桑花、向日葵、番茄的游戏周期分别为 1、2、3、4 天。浇水加速 25% 持续 6 小时，期间不能重复浇水，成熟后等人采收。访客共同照料六块地。退出面板后可在地块间走动。
 
-garden-rules.mjs 定义六块地、通行范围和种植规则，构建时也会装入 game.html。房间把种类、浇水次数、下次可操作时间和版本号保存在同一 Durable Object 的 garden 表，收到旧版本操作时返回最新状态。新版本请先部署 Worker 再更新 Pages。联网中断时暂时停用操作。直接以文件方式打开 dist/game.html 可玩独立的本地菜园，使用浏览器本地存储。
+garden-rules.mjs 定义六块地、通行范围和种植规则，构建时也会装入 game.html。房间把种类、兼容阶段、版本号、播种及浇水时刻和已累计的加速时间保存在同一 Durable Object 的 garden 表，收到旧版本操作时返回最新状态。新版本请先部署 Worker 再更新 Pages。联网中断时暂时停用操作。直接以文件方式打开 dist/game.html 可玩独立的本地菜园，使用浏览器本地存储。
 
 ## 院里聊天
 

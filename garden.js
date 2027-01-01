@@ -120,7 +120,7 @@ const garden=(()=>{
  const stone=new T.CanvasTexture(tile);stone.colorSpace=T.SRGBColorSpace
  masonry.bake(new T.MeshLambertMaterial({map:stone,vertexColors:true}))
 
- function grow(i,seed,stage){
+ function grow(i,seed,stage,progress){
    const [u,v]=gardenBeds[i],b=batch()
    rng=i*7715+seed*505+6
    const green=()=>[0x31632a,0x4d862e,0x57872a,0x2e702d][Math.floor(rnd()*4)]
@@ -141,9 +141,9 @@ const garden=(()=>{
    const cols=seed===2?5:seed===3?6:3,rows=seed===2||seed===3?3:2
    for(let col=0;col<cols;col++)for(let row=0;row<rows;row++){
      const base=new V(u+(col+.5-cols/2)*2/cols+rnd()*.065-.03,.188,v+(row+.5-rows/2)*1.36/rows+rnd()*.06-.03)
-     const f=.82+rnd()*.32,angle=rnd()*tau,sz=f*[.19,.58,1][stage]
+     const f=.82+rnd()*.32,angle=rnd()*tau,sz=f*(stage===2?1:.15+progress*.85)
      if(stage===0||seed===2){
-       const r=.224*(stage?sz:f*.39)
+       const r=.224*(stage?sz:f*(.17+progress*.9))
        for(let j=0;j<(stage?14:5);j++){
          const a=angle+j*2.4,t=j/14
          b.leaf(base,a,r*(1-t*.84),r*(.42-.12*t),r*(.52+t*.95),t>.65?0x99bd42:green(),r*(.31-.23*t))
@@ -162,12 +162,14 @@ const garden=(()=>{
          const end=p.clone().add(new V(.18*sz*cos(a),.02,.18*sz*sin(a)))
          b.stem(p,end,.007,c)
          for(let q of [-1,1])b.leaf(end,a+q*.9,.125*sz,.041*sz,-.025,c,.052)
-         if(stage===2&&j>0){
-           b.ball(end.clone().add(new V(0,-.054,0)),.069*f,j===8?0xff9324:0xe73516,.92)
+         if(progress>=.66&&j>0){
+           const fruit=stage===2?(j===8?0xff9324:0xe73516):progress>=.9?0xe8a531:0x82aa38
+           b.ball(end.clone().add(new V(0,-.054,0)),.069*f*(.52+1.44*(progress-.66)),fruit,.92)
            for(let s=0;s<5;s++)b.leaf(end,tau*s/5,.052,.012,-.008,0x345924,.014)
          }
        }
      }
+     if(seed>=3&&progress>=.68&&stage<2)b.ball(tip,(seed===4?.07:.035)*f,0x638d2c,1.3)
      if(stage===2&&seed>=3)bloom(tip,(seed===3?.097:.195)*f,seed===4)
      if(seed===3&&stage===2){
        const end=tip.clone().add(new V(.15*cos(angle),-.14,.15*sin(angle)))
@@ -177,10 +179,13 @@ const garden=(()=>{
    return b.bake()
  }
  const offline=location.protocol==='file:'
- let plots=newGarden(),selected=-1,offset=0,online=offline,awaiting=false,timeout,nextUpdate=0
+ let plots=newGarden(),selected=-1,offset=0,online=offline,loaded=offline,awaiting=false,timeout,nextUpdate=0
  if(offline)try{
    const saved=JSON.parse(localStorage.getItem('yard.garden.v1'))
-   if(Array.isArray(saved)&&saved.length===6&&saved.every(p=>Array.isArray(p)&&p.length===4&&p.every(Number.isFinite)&&names[p[0]]&&[0,1,2].includes(p[1])))plots=saved
+   if(Array.isArray(saved)&&saved.length===6&&saved.every(p=>Array.isArray(p)&&[4,7].includes(p.length)&&p.every(Number.isFinite)&&names[p[0]]&&[0,1,2].includes(p[1]))){
+     plots=migrateGarden(saved,Date.now())
+     localStorage.setItem('yard.garden.v1',JSON.stringify(plots))
+   }
  }catch{}
  const now=()=>Date.now()+offset,models=[],drawn=[]
  const panel=document.createElement('section')
@@ -212,27 +217,31 @@ const garden=(()=>{
    splash.instanceMatrix.needsUpdate=true;dirty=true
  }
  function updateBed(i){
-   const [seed,w,end]=plots[i],wet=end>now(),stage=wet?w-1:w
-   const key=seed*3+stage
+   const [seed]=plots[i],{fraction,wet,ripe}=plantAge(plots[i],now())
+   const stage=ripe?2:fraction<.26?0:1
+   const progress=Math.floor(fraction*48)/48
+   const key=seed+'-'+stage+'-'+progress+'-'+wet
    if(drawn[i]===key)return
    drawn[i]=key
    if(models[i]){scene.remove(models[i]);models[i].geometry.dispose();models[i]=null}
    if(labels[i]){const l=labels[i];scene.remove(l);l.geometry.dispose();l.material.map.dispose();l.material.dispose()}
-   if(seed)models[i]=grow(i,seed,stage)
+   if(seed)models[i]=grow(i,seed,stage,progress)
    labels[i]=label(names[seed],i)
    surfaces[i].material.color.set(wet?0x918b86:0xffffff)
    renderer.shadowMap.needsUpdate=true;dirty=true
  }
  let actionKey=''
  function refresh(){
-   for(let i=0;i<6;i++)updateBed(i)
+   if(loaded)for(let i=0;i<6;i++)updateBed(i)
    if(selected===-1)return
    if(yardCar.driving||route.length||keys.w||keys.a||keys.s||keys.d||keys.arrowup||keys.arrowdown||scroll||Math.hypot(x-gardenBeds[selected][0],z-gardenBeds[selected][1])>12){close();return}
-   const [seed,w,end,rev]=plots[selected],left=max(0,Math.ceil((end-now())/1000))
-   const ripe=w===2&&!left,flower=seed>=3
-   const info=!online?'等待连上院子…':awaiting?'正在打理…':!seed?'选一种种子播下':left?'土壤湿润 · '+left+' 秒后'+(w===1?'长大':flower?'开花':'成熟'):ripe?(flower?'花开了 · 可以采花':'成熟了 · 可以收菜'):(w?'长大了，再浇一次水':'小苗需要浇水')
+   const [seed,,,rev,,watered]=plots[selected],flower=seed>=3
+   const {fraction,wet:moist,ripe,remaining}=plantAge(plots[selected],now())
+   const stage=fraction<.26?'幼苗':fraction<.68?'生长中':flower?'含苞':seed===1?'挂果':'长叶'
+   const mins=Math.ceil(remaining/60000),duration=mins>=60?Math.floor(mins/60)+'小时'+(mins%60?mins%60+'分':''):mins+'分钟'
+   const info=!online?'等待连上院子…':awaiting?'正在打理…':!seed?'离线也会生长 · 选一种种子':ripe?(flower?'花开了 · 可以采花':'成熟了 · 可以收菜'):stage+' '+Math.floor(fraction*100)+'% · 约'+duration+'后'+(flower?'开花':'成熟')
    if($('plotState').textContent!==info)$('plotState').textContent=info
-   const key=[selected,rev,seed,w,!!left,online,awaiting].join()
+   const key=[selected,rev,seed,moist,ripe,online,awaiting,moist?Math.ceil((watered+wetTime-now())/60000):0].join()
    if(actionKey===key)return
    actionKey=key
    $('plotName').textContent='第'+(selected+1)+'块地 · '+names[seed]
@@ -240,13 +249,18 @@ const garden=(()=>{
    const add=(text,action,icon)=>{
      const el=document.createElement('button')
      el.innerHTML=(icon||'')+text
-     el.disabled=!online||awaiting||!!left
+     if(!seed){
+       el.setAttribute('aria-label',text)
+       el.setAttribute('aria-description','自然生长约 '+growthDays[action]+' 天')
+       el.innerHTML+='<small>约 '+growthDays[action]+' 天</small>'
+     }
+     el.disabled=!online||awaiting||(!ripe&&moist)
      el.onclick=()=>act(action)
      actions.append(el)
    }
    if(seed){
      if(ripe)add(flower?'采花':'收菜','pick')
-     else add(left?'正在生长':'浇水','water',wet())
+     else add(moist?'土壤湿润 · 加速生长中':'浇水','water',wet())
    }else for(let s=1;s<=4;s++)add(names[s],s,'<span aria-hidden="true">'+['','🍅','🥬','🌸','🌻'][s]+'</span>')
  }
  function select(i,focus){
@@ -282,11 +296,11 @@ const garden=(()=>{
  }
  function receive(data,time,i,act,id){
    clearTimeout(timeout);awaiting=false;online=true
-   offset=time-Date.now();plots=data
+   offset=time-Date.now();plots=data;loaded=true
    if(i===-1)notice('地块状态已更新，请再试一次')
    if(i>=0){
      if(act==='water')water(i)
-     if(offline||id===gathering.guest.id)notice(act==='pick'?'采收完成，可以再种一茬':act==='water'?'浇好水了':'种下了'+names[act])
+     if(offline||id===gathering.guest.id)notice(act==='pick'?'采收完成，可以再种一茬':act==='water'?'已浇水，接下来 6 小时长得更快':'种下了'+names[act])
    }
    refresh()
  }

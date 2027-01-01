@@ -116,11 +116,11 @@ body.inCar #lounge{top:auto;bottom:calc(134px + env(safe-area-inset-bottom))}
 #seeds{gap:6px;margin-top:10px}
 #seeds button{gap:6px;min-height:44px;flex:1;margin:0;border:0;padding:7px 2px;background:#ffe1a4;color:#2e311c;font-size:15px;font-weight:bold;border-radius:14px}
 #seeds button:not(:only-child){background:#f7f1df;font-size:14px;flex-direction:column;gap:2px}
-#seeds span{font-size:24px;line-height:1.15}
+#seeds small{font-size:11px;letter-spacing:0;color:#52614d;text-shadow:none}#seeds span{font-size:24px;line-height:1.15}
 #seeds button:disabled{background:#becfb8}
 #seeds button:enabled:hover{background:#ffc567}
 @media(max-width:750px){#nav{display:grid;grid-template-columns:repeat(5,1fr);width:min(390px,98vw)}#nav button{padding:10px 2px;font-size:clamp(12px,3.7vw,14px)}}
-@media(max-height:500px){#planting{bottom:5px;padding:4px 9px;width:min(360px,94vw)}#seeds{margin-top:2px}#seeds button:not(:only-child){flex-direction:row;font-size:12px}#seeds span{font-size:16px}.tending #visitTools,.tending #ride,.tending #summon{display:none}}
+@media(max-height:500px){#planting{bottom:5px;padding:4px 9px;width:min(360px,94vw)}#seeds{margin-top:2px}#seeds button:not(:only-child){flex-direction:row;font-size:12px}#seeds span{font-size:16px}#seeds small{display:none}.tending #visitTools,.tending #ride,.tending #summon{display:none}}
 #callBar #chatOpen{display:flex;align-items:center;gap:5px;position:relative}
 #callBar #chatOpen[aria-expanded=true],#chatSend{background:#ffe0ab;color:#302819}
 #unread{position:absolute;right:-5px;top:-7px;border-radius:20px;background:#b83e2d;color:white;font-size:11px;min-width:19px;padding:2px 4px}

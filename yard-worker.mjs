@@ -1,4 +1,4 @@
-import {bedObstacles,newGarden,tendPlot} from './garden-rules.mjs'
+import {bedObstacles,newGarden,tendPlot,migrateGarden} from './garden-rules.mjs'
 import {Door} from './door.mjs'
 // Dedicated to the one shared courtyard. No voice or position history is stored.
 const ALLOWED=['https://summer-courtyard.pages.dev']
@@ -153,7 +153,10 @@ export class Yard {
    const sql=ctx.storage.sql
    sql.exec('CREATE TABLE IF NOT EXISTS garden (id INTEGER PRIMARY KEY, plots TEXT NOT NULL)')
    const saved=sql.exec('SELECT plots FROM garden WHERE id=1').toArray()[0]
-   this.plots=saved?JSON.parse(saved.plots):newGarden()
+   this.plots=saved?migrateGarden(JSON.parse(saved.plots),Date.now()):newGarden()
+   if(!saved||JSON.stringify(this.plots)!==saved.plots){
+     sql.exec('INSERT OR REPLACE INTO garden VALUES(1,?)',JSON.stringify(this.plots))
+   }
    this.people=new Map();this.saved=0
    for(const ws of ctx.getWebSockets()){
      const state=ws.deserializeAttachment()
