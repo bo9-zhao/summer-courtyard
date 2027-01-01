@@ -297,15 +297,18 @@ function call(p,pet){
 }
 function pick(ray){
  const hits=[]
- for(let p of dogs){
+ for(let p of pets){
   p.root.updateMatrixWorld(true)
-  for(let [X,Y,r] of [[0,.44,.35],[.38,.65,.28],[-.28,.44,.26],[.17,.22,.23]]){
+  const targets=p.isDog?[[0,.44,.35],[.38,.65,.28],[-.28,.44,.26],[.17,.22,.23]]:[[0,.26,.20],[.15,.46,.13],[-.18,.38,.13]]
+  for(let [X,Y,r] of targets){
    const pos=p.root.localToWorld(new V(X,Y,0)),l=ray.ray.origin.distanceTo(pos)
    if(ray.ray.intersectsSphere(new T.Sphere(pos,r*p.size+min(.18,.012*l))))hits.push([l,p])
   }
  }
  if(!hits.length){closePanel();focus=null;return false}
- let p=hits.sort((a,b)=>a[0]-b[0])[0][1];stopWalk();buttons(p);p.path=[];p.stay=8;p.timer=0
+ let p=hits.sort((a,b)=>a[0]-b[0])[0][1];stopWalk();yardSound.answer(p)
+ if(!p.isDog){closePanel();focus=null;return true}
+ buttons(p);p.path=[];p.stay=8;p.timer=0
  return true
 }
 function destination(p){
