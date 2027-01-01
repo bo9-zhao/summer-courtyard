@@ -28,7 +28,7 @@ const gathering=(()=>{
  }
  function world(id,[time,animals,owner,car]){
    const initial=!shared
-   shared=true;clock=id;driver=owner;received=performance.now()
+   shared=true;if(initial)yardChat.connect(true);clock=id;driver=owner;received=performance.now()
    if(initial){
      yardSound.resetShared()
      clearInterval(clockTimer);clockTimer=setInterval(pulseWorld,138)
@@ -149,6 +149,8 @@ const gathering=(()=>{
      return
    }
    const [kind,id,val,...meta]=JSON.parse(data)
+   if(kind==='chat'){yardChat.message(id,val,id===guest.id);return}
+   if(kind==='chatError'){yardChat.fail(id);return}
    if(kind==='garden'){garden.receive(id,val,...meta);return}
    if(kind==='world'){world(id,val);return}
    if(kind==='sound'){yardSound.shared(id,val);return}
@@ -183,6 +185,7 @@ const gathering=(()=>{
    refresh()
  }
  function close(reconnect){
+   yardChat.connect(false)
    garden.disconnected()
    clearTimeout(timer);clearInterval(pulse);clearInterval(clockTimer)
    if(shared){

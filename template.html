@@ -4,7 +4,14 @@
 <div id="visitTools">
 <button id="sitDown">坐下</button><button id="followCam">第一视角</button>
 </div>
-<div id="callBar"><button id="people" aria-expanded="false"><span id="count">连接中</span> · 语音</button><button id="micQuick" hidden></button></div>
+<div id="callBar"><button id="people" aria-expanded="false"><span id="count">连接中</span> · 语音</button><button id="micQuick" hidden></button>
+<button id="chatOpen" aria-expanded="false" aria-controls="chatBox"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 5Q3 3 6 3H18Q21 3 21 6V15Q21 17 18 17H10L5 21V17Q3 17 3 15Z"/><path d="M7 8H17M7 12H14"/></svg>聊天<b id="unread" hidden></b></button></div>
+<section id="chatBox" aria-label="院里聊天" hidden>
+ <div class="visHead"><strong>院里聊天</strong><button id="chatClose" aria-label="关闭聊天">×</button></div>
+ <div id="chatLog" role="log" aria-live="polite"><p id="noText">还没有消息<br>和院里的人打个招呼吧</p></div>
+ <small id="chatStatus" role="status"></small>
+ <form id="chatForm"><input id="chatInput" aria-label="文字消息" enterkeyhint="send" placeholder="说点什么…" autocomplete="off" maxlength="140"><button id="chatSend" type="submit">发送</button></form>
+</section>
 <section id="lounge" hidden aria-label="院里的人和语音">
  <div class="visHead"><strong id="presence">院里的人</strong><button id="dismiss" aria-label="收起">×</button></div>
  <div id="guestList"></div>

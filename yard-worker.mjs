@@ -215,6 +215,20 @@ export class Yard {
    }
    if(!p.live)return
    const w=this.world,s=w.s
+   if(cmd==='chat'){
+     // Live text only. Never serialize messages with the player or room.
+     const body=typeof i==='string'?i.replace(/[\u0000-\u001f\u007f]+/g,' ').trim():''
+     const time=Date.now()
+     if(!body||body.length>140||msg.length!==2){
+       this.send(ws,'["chatError","请输入 1 至 140 个字符"]');return
+     }
+     if(time-(user.lastText||0)<700){
+       this.send(ws,'["chatError","发得太快了，请稍后再试"]');return
+     }
+     user.lastText=time
+     this.emit(['chat',p.id,body])
+     return
+   }
    if(cmd==='garden'){
      const now=Date.now(),slot=Number.isInteger(i)&&i>=0&&i<6?i:-1
      const next=tendPlot(this.plots[slot],n,msg[3],now)
@@ -298,7 +312,7 @@ export class Yard {
      for(const [peer,member] of this.people)if(ws!==peer&&member.state.voice)this.send(peer,packet.buffer)
      return
    }
-   if(raw.length>160)return
+   if(raw.length>1024)return
    if(raw==='?'){this.send(ws,'!');return}
    let msg
    try{msg=JSON.parse(raw)}catch{return}

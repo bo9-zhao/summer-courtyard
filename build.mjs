@@ -34,7 +34,7 @@ for (const [key] of scene.p) assert(Object.hasOwn(assets,key), 'Missing texture:
 const data = raw.replace(/"(?:\\.|[^"\\])*"|\s+/g, token => token.startsWith('"') ? token : '')
   .replace('"m":{}', () => '"m":' + JSON.stringify(assets))
 assert.deepEqual(JSON.parse(data).m, assets)
-const files = ['engine.js','grove.js','courtyard.js','light.js','navigation.js','pathwalk.js','pets.js','ambience.js','tiida.js','guests.js','voice.js','gathering.js','owner.js','garden.js','main.js']
+const files = ['engine.js','grove.js','courtyard.js','light.js','navigation.js','pathwalk.js','pets.js','ambience.js','tiida.js','guests.js','voice.js','gathering.js','owner.js','garden.js','chat.js','main.js']
 const sounds=JSON.parse(read('sounds.json'))
 for(const name of ['dog','pup','crow','twig','leaf','tree','bough']){
   const clip=Buffer.from(sounds[name],'base64')

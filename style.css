@@ -121,3 +121,25 @@ body.inCar #lounge{top:auto;bottom:calc(134px + env(safe-area-inset-bottom))}
 #seeds button:enabled:hover{background:#ffc567}
 @media(max-width:750px){#nav{display:grid;grid-template-columns:repeat(5,1fr);width:min(390px,98vw)}#nav button{padding:10px 2px;font-size:clamp(12px,3.7vw,14px)}}
 @media(max-height:500px){#planting{bottom:5px;padding:4px 9px;width:min(360px,94vw)}#seeds{margin-top:2px}#seeds button:not(:only-child){flex-direction:row;font-size:12px}#seeds span{font-size:16px}.tending #visitTools,.tending #ride,.tending #summon{display:none}}
+#callBar #chatOpen{display:flex;align-items:center;gap:5px;position:relative}
+#callBar #chatOpen[aria-expanded=true],#chatSend{background:#ffe0ab;color:#302819}
+#unread{position:absolute;right:-5px;top:-7px;border-radius:20px;background:#b83e2d;color:white;font-size:11px;min-width:19px;padding:2px 4px}
+#chatBox:not([hidden]){position:fixed;z-index:10;right:3vw;width:min(354px,94vw);background:#14261ef7;border:1px solid #fff3;box-shadow:0 10px 36px #0003;border-radius:20px;display:flex;flex-direction:column;padding:10px 14px 14px}
+#chatClose{font:23px system-ui;border:0;padding:0 8px;background:transparent;color:white}
+#chatLog{flex:1;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;border-top:1px solid #fff2;padding:8px 0}
+#noText{color:#cbd9cc;text-align:center;margin:16% auto;line-height:1.9}
+#chatLog>div{display:flex;flex-direction:column;align-items:flex-start;padding-bottom:11px}
+#chatLog .ownText{align-items:flex-end}
+#chatBox small{font-size:12px;letter-spacing:0;color:#c5d6c9;display:block;text-shadow:none;margin:2px 1px 5px}
+#chatLog span{font-size:15px;line-height:1.5;padding:7px 12px;border-radius:4px 14px 14px;background:#fff2;overflow-wrap:anywhere;max-width:88%;user-select:text}
+#chatLog .ownText span{border-radius:14px 4px 14px 14px;color:#203423;background:#cbe9b8}
+#chatForm{display:flex;gap:6px;align-items:center}
+#chatInput{min-width:0;flex:1;height:42px;background:#ffffff10;border:1px solid #fff5;border-radius:16px;padding:6px 12px;font-size:16px;color:white;user-select:text}
+#chatInput::placeholder{color:#bbc9bf}
+#chatSend{height:42px;padding:6px 14px;font-size:14px}
+#chatSend:disabled{opacity:.58}
+body.hide #callBar #chatOpen,body.hide #chatBox:not([hidden]){display:none}
+#notice{overflow-wrap:anywhere}
+@media(max-width:655px){body:not(.inCar) #callBar{top:calc(118px + env(safe-area-inset-top));left:3vw;right:auto}#chatBox:not([hidden]){left:3vw;right:auto}}
+@media(max-width:365px){#callBar button{padding-inline:7px}}
+@media(max-height:450px){#chatBox .visHead{height:29px}#chatBox:not([hidden]){padding:5px 12px}#chatBox #chatStatus{margin:1px 0}}
