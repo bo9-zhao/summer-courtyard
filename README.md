@@ -1,0 +1,48 @@
+# 回家 · 夏日老院
+
+这是公开互动版的完整网页工程。包括可步行的三维院落、9 个视点、树木与光影、两只狗和两只公鸡。手机轻点地面移动，拖动环顾，点狗或「唤狗」可打开互动菜单。桌面支持 WASD 和方向键。
+
+## 部署交接
+
+从 main 分支检出，项目根目录就是仓库根目录。使用 Node.js 18 及以上版本，构建只用 Node 内置模块，无需安装依赖、账户密钥或额外下载。命令从项目目录执行。
+
+| Cloudflare Pages 构建项 | 填写值 |
+| --- | --- |
+| 生产分支 | main |
+| 根目录 | 仓库根目录 |
+| 框架预设 | 无 |
+| 构建命令 | node build.mjs |
+| 构建输出目录 | dist |
+
+仅发布 dist 目录。干净检出后构建会生成一个自包含的 dist/index.html。可以直接打开该文件检查，也可以用本地 HTTP 服务预览。分享按钮使用当前网页地址，切换域名无需改代码。部署后建议在手机上检查交互、全屏、分享地址和二次打开。此仓库只提供交接配置，未绑定新的 Cloudflare 项目。
+
+原 GitHub Pages 使用 main 根目录的 index.html，保留它以兼容现有链接和二维码。直接修改源码后，运行 `npm run sync` 更新这个文件，并与源码一起提交。仅运行构建不会覆盖根目录网页。
+
+## 开发与检查
+
+- `node build.mjs` 或 `npm run build` 校验并生成 dist/index.html。
+- `npm test` 检查 WebP 文件头、场景引用、代码语法，并比较构建结果与根目录网页。
+- `npm run extract` 把 textures.json 无损展开到 textures/。为防误覆盖，已有同名文件时会停止。
+- 替换 textures/ 下的同名 WebP 后，执行 `node build.mjs --pack` 将目录中的整套贴图写回 textures.json，并重新生成 dist。确认效果再执行 `npm run sync` 和 `npm test`。发布构建始终使用已提交的 textures.json。
+- 可选浏览器测试使用 `node smoke.cjs`。仅此测试需要本机有 Playwright 和 Chromium，可用 BROWSER_EXE 指定 Chrome 或 Edge 可执行文件。它不参与发布构建。
+
+## 文件索引
+
+| 文件 | 内容 |
+| --- | --- |
+| template.html、style.css | 中文界面、画布、手机布局和互动按钮 |
+| engine.js、courtyard.js | Three.js 初始化、院落建模、地面、屋檐、家具和生活物件 |
+| grove.js、light.js | 树木枝叶、门帘、材质与光照 |
+| navigation.js、pathwalk.js、main.js | 视点、分享、交互、路径、碰撞和渲染循环 |
+| pets.js | 两只狗、两只公鸡的几何、动画、行为与交互 |
+| scene.json | 建筑与地面几何、705 条表面记录、门、碰撞和晾衣数据。m 留空供构建时注入贴图 |
+| textures.json | 完整的 99 张运行时 WebP，以素材名为键保存原始图片字节的 Base64 数据 |
+| three.min.js、THREE-LICENSE.txt | 项目使用的 Three.js 0.160.0 和 MIT 许可 |
+| build.mjs、package.json | 组装与校验工具、脚本快捷方式 |
+
+游戏逻辑依照 build.mjs 的文件顺序共享同一个脚本作用域。树木、动物和部分阴影在网页内实时生成。公开版所需资源全部随仓库提供，没有外部模型、音频或贴图依赖。私人实拍对照相册、监控原片、旧版快照和单独导出的静态 GLB 均不参与本工程构建。
+
+## 初次交接基线
+
+基于 GitHub 提交 `4713cb1599b29f9c4beb655e1d6b3b8e9bf1e380` 的动物互动版。初始构建输出为 4,445,226 字节，SHA-256 为 `5c49d94c1a74ab38b300eba3b4c33035a050ba62cae9707549366e51705cc940`。修改游戏后哈希会随内容变化。
+

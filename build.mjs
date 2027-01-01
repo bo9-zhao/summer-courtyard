@@ -1,0 +1,53 @@
+import { readFileSync, mkdirSync, writeFileSync } from 'node:fs'
+import { Script } from 'node:vm'
+import { createHash } from 'node:crypto'
+import { fileURLToPath } from 'node:url'
+import assert from 'node:assert/strict'
+
+process.chdir(fileURLToPath(new URL('.', import.meta.url)))
+const read = file => readFileSync(file, 'utf8').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n')
+const mode = process.argv[2] || '--build'
+assert(['--build','--check','--extract','--pack','--sync'].includes(mode), 'Unknown build option')
+const assets = JSON.parse(read('textures.json'))
+const prefix = 'data:image/webp;base64,'
+const names = Object.keys(assets)
+assert(names.length > 0)
+if (mode === '--extract') mkdirSync('textures', {recursive:true})
+for (const key of names) {
+  assert(/^[a-zA-Z0-9_-]+$/.test(key), 'Invalid asset name')
+  const file = 'textures/' + key + '.webp'
+  assert(assets[key].startsWith(prefix), key)
+  const b = mode === '--pack' ? readFileSync(file) : Buffer.from(assets[key].slice(prefix.length), 'base64')
+  assert(b.toString('ascii',0,4)==='RIFF' && b.toString('ascii',8,12)==='WEBP' && b.readUInt32LE(4)+8===b.length, file)
+  if (mode === '--extract') writeFileSync(file,b,{flag:'wx'})
+  if (mode === '--pack') assets[key] = prefix + b.toString('base64')
+}
+if (mode === '--extract') {
+  console.log('Extracted ' + names.length + ' WebP files to textures/')
+  process.exit(0)
+}
+// Retain the original precision and spelling of camera and mesh numbers.
+const raw = read('scene.json')
+const scene = JSON.parse(raw)
+assert.deepEqual(scene.m, {})
+for (const [key] of scene.p) assert(Object.hasOwn(assets,key), 'Missing texture: ' + key)
+const data = raw.replace(/"(?:\\.|[^"\\])*"|\s+/g, token => token.startsWith('"') ? token : '')
+  .replace('"m":{}', () => '"m":' + JSON.stringify(assets))
+assert.deepEqual(JSON.parse(data).m, assets)
+const files = ['engine.js','grove.js','courtyard.js','light.js','navigation.js','pathwalk.js','pets.js','main.js']
+const parts = {STYLE:read('style.css'),THREE:read('three.min.js'),SCENE:data,GAME:files.map(read).join('')}
+new Script(parts.THREE, {filename:'three.min.js'})
+new Script('const data='+data+';\n'+parts.GAME, {filename:'game.js'})
+const output = read('template.html').replace(/\{\{([A-Z]+)\}\}/g, (_,k) => {
+  assert(Object.hasOwn(parts,k), k)
+  return parts[k]
+}).replace(/\n/g,'\r\n')
+assert(!/data:image\/jpeg|albumTo\(|Monitor\.mp4|[A-Z]:[\\/]Users[\\/]/i.test(output), 'Check private content')
+assert(output.includes('const yardLife=') && output.includes('id="world"') && output.includes('id="summon"'))
+if (mode === '--check') assert.equal(read('index.html')===output.replace(/\r\n/g,'\n'),true,'index.html is stale. Inspect changes before running npm run sync.')
+if (mode === '--pack') writeFileSync('textures.json',JSON.stringify(assets,null,2)+'\n')
+if (mode === '--sync') writeFileSync('index.html',output)
+mkdirSync('dist',{recursive:true})
+writeFileSync('dist/index.html',output)
+console.log('dist/index.html  '+names.length+' WebP  '+scene.p.length+' surfaces  SHA256 '+createHash('sha256').update(output).digest('hex'))
+

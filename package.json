@@ -1,0 +1,14 @@
+{
+  "name": "summer-courtyard",
+  "private": true,
+  "version": "1.0.0",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node build.mjs --check",
+    "extract": "node build.mjs --extract",
+    "sync": "node build.mjs --sync"
+  }
+}
