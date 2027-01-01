@@ -96,6 +96,10 @@ body.inCar #lounge{top:auto;bottom:calc(134px + env(safe-area-inset-bottom))}
 @media(max-width:365px){#visitTools{left:calc(3vw + 171px)}#visitTools button{padding-inline:6px}}
 #ownerButton{width:100%;margin-top:10px}
 #ownerDialog{width:min(90vw,366px);max-height:88vh;overscroll-behavior:contain;background:#172921;color:#fff8e9;border:1px solid #f6efdb52;border-radius:22px;padding:18px;text-align:left;user-select:text}
+#visitHistory{margin-top:14px}
+#visitHistory summary{cursor:pointer;color:#ffe2ae;padding:7px 0}
+#visitRows{list-style:none;max-height:24vh;overflow:auto;padding:0;margin:0;font-size:13px;line-height:2.2;font-variant-numeric:tabular-nums}
+#visitRows li{border-bottom:1px solid #ffffff19}
 #ownerDialog::backdrop{background:#06150fa6}
 #ownerDialog form{margin:14px 0;border-top:1px solid #ffffff28;padding-top:14px}
 #ownerDialog form div{display:flex;gap:10px}

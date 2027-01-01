@@ -206,12 +206,21 @@ export class Yard {
    }
    this.snapshot();this.save()
  }
+ arrival(p){
+   const users=this.users().filter(u=>u.live)
+   if(users.some(u=>u!==p&&u.visit===p.visit)||this.door.get('recent:'+p.visit))return
+   const row={at:Date.now(),id:p.id,total:users.length}
+   const rows=JSON.parse(this.door.get('visits')||'[]')
+   this.door.put('visits',JSON.stringify([row,...rows].filter(r=>row.at-r.at<604800000).slice(0,50)),604800)
+   for(const [ws,u] of this.people)if(u.state.owner&&this.door.get(u.state.owner)==='owner')this.send(ws,JSON.stringify(['arrival',row]))
+ }
  action(ws,user,msg){
    const p=user.state,[cmd,i,n]=msg
    if(cmd==='sync'){
      if(p.live)return
      this.world??=new World()
      p.live=true;this.persist(ws,p)
+     if(p.visit)this.arrival(p)
      this.send(ws,JSON.stringify(["garden",this.plots,Date.now()]))
      this.send(ws,JSON.stringify(this.world.packet(this.clock())))
      return
@@ -282,18 +291,19 @@ export class Yard {
  async fetch(req){
    const url=new URL(req.url)
    const local=['localhost','127.0.0.1'].includes(url.hostname)
+   const identity={}
    if(!local||this.door.env?.PREVIEW!=='loopback'||url.pathname!=='/yard'){
-     const denied=await this.door.access(req)
+     const denied=await this.door.access(req,identity)
      if(denied)return denied
    }
    const [client,ws]=Object.values(new WebSocketPair())
-   const roster=Array.from(this.people.values(),p=>p.state)
+   const roster=Array.from(this.people.values(),({state:{id,pos,voice}})=>({id,pos,voice}))
    if(roster.length>=LIMIT){
      ws.accept();ws.send('["full"]');ws.close(4001,'Full')
    }else{
      let id=1
      while(roster.some(p=>p.id===id))id++
-     const state={id,pos:null,voice:0}
+     const state={id,pos:null,voice:0,...identity}
      this.ctx.acceptWebSocket(ws)
      ws.serializeAttachment(state)
      this.add(ws,state)
@@ -342,6 +352,7 @@ export class Yard {
  drop(ws){
    const user=this.people.get(ws)
    if(!user)return
+   if(user.state.live&&user.state.visit)this.door.put('recent:'+user.state.visit,'1',90)
    this.people.delete(ws);this.broadcast(ws,['leave',user.state.id])
    if(user.state.live){
      this.world.leave(user.state.id)

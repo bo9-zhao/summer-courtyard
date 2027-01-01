@@ -32,14 +32,18 @@ export class Door{
    if(n>=max)return true
    this.put(key,String(n+1),ttl*2);return false
  }
- async access(req){
+ async access(req,identity={}){
    if(!this.env.OWNER_SHA||!this.env.INITIAL_SHA||!this.env.DOOR_SALT)return result(503)
    const live=new URL(req.url).pathname==='/yard'
    const device=cookie(req,DEVICE),visit=cookie(req,VISIT)
    const dk=device?'device:'+await digest(device):''
    const vk=visit?'session:'+await digest(visit):''
    if(live){
-     if((dk&&this.get(dk)==='owner')||(vk&&this.get(vk)===(this.get('generation')||'1')))return null
+     if(dk&&this.get(dk)==='owner'){identity.owner=dk;return null}
+     if(vk&&this.get(vk)===(this.get('generation')||'1')){
+       identity.visit=this.get('link:'+vk)||vk
+       return null
+     }
      return result(401)
    }
    if(req.method!=='POST'||req.headers.get('Content-Type')?.split(';')[0]!=='application/json'||Number(req.headers.get('Content-Length'))>512)return result(400)
@@ -54,6 +58,10 @@ export class Door{
    const code=typeof number==='string'&&/^[0-9]{3,8}$/.test(number)?await digest(this.env.DOOR_SALT+number):null
    const token=secret(),hash=await digest(token)
    const owner=dk&&this.get(dk)==='owner'
+   if(op==='visits'){
+     if(!owner)return result(403)
+     return result(200,{rows:JSON.parse(this.get('visits')||'[]').filter(r=>Date.now()-r.at<7*86400000)})
+   }
    if(op==='status')return result(200,{owner:!!owner,valid:!!(owner||(vk&&this.get(vk)===(this.get('generation')||'1')))})
    this.exec('DELETE FROM door WHERE expires<=?',stamp())
    if(op==='pair'){
@@ -93,6 +101,8 @@ export class Door{
    if(this.limited('entry:'+ip+':'+gen,8,60)||this.limited('all:'+gen,100,60))return result(429)
    if(code!==(this.get('number')||this.env.INITIAL_SHA))return result(401)
    this.put('session:'+hash,gen,43200)
+   // A fresh password submission rotates the cookie but keeps a short-lived deduplication key.
+   this.put('link:session:'+hash,vk&&this.get(vk)===gen?(this.get('link:'+vk)||vk):crypto.randomUUID(),43200)
    return result(200,{owner:false},VISIT,token,43200)
  }
 }

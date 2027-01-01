@@ -149,6 +149,7 @@ const gathering=(()=>{
      return
    }
    const [kind,id,val,...meta]=JSON.parse(data)
+   if(kind==='arrival'){window.yardArrival?.(id);return}
    if(kind==='chat'){yardChat.message(id,val,id===guest.id);return}
    if(kind==='chatError'){yardChat.fail(id);return}
    if(kind==='garden'){garden.receive(id,val,...meta);return}
@@ -174,7 +175,7 @@ const gathering=(()=>{
        if(room(i,j)){x=prevX=i;z=prevZ=j;idx=-1;walkMenu();a=facing=Math.atan2(9.2-x,z-17.58)}
      }
      first=false;publish();ws.send('["sync"]')
-   }else if(kind==='join'){add(id);notice(visitors[id-1]+' 进院了')}
+   }else if(kind==='join'){add(id);if(!window.yardArrival)notice(visitors[id-1]+' 进院了')}
    else if(kind==='leave')remove(id)
    else if(kind==='taken'){release();sit();notice('凳子有人了，已换小板凳')}
    else if(kind==='voice'){

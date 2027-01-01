@@ -6,6 +6,9 @@ if(window.yardOwner){
  const dialog=document.createElement('dialog')
  dialog.id='ownerDialog'
  dialog.innerHTML=`<div class="visHead"><strong>屋主管理</strong><button type="button" aria-label="关闭管理" id="closeOwner">×</button></div>
+ <details id="visitHistory"><summary>访客记录</summary>
+ <p>北京时间 · 最近 7 天，最多 50 条。昵称会重复使用，人数含在线屋主。</p>
+ <ol id="visitRows"></ol></details>
  <form id="changeDoor" autocomplete="off">
  <label for="newDoor">修改门禁密码</label>
  <p>使用 3 至 8 位数字。已在院里的人可以继续玩。</p>
@@ -18,8 +21,35 @@ if(window.yardOwner){
  document.body.append(dialog)
  dialog.addEventListener('keydown',e=>e.stopPropagation())
  dialog.addEventListener('keyup',e=>e.stopPropagation())
+ const visitTime=new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'})
+ const describe=r=>visitTime.format(r.at)+' · '+visitors[r.id-1]+'进院 · 共'+r.total+'人'
+ const history=$('visitHistory'),list=$('visitRows')
+ let request=0
+ async function loadVisits(){
+   const version=++request
+   list.textContent='正在读取…'
+   try{
+     const res=await fetch('/yard/access',{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'visits'})})
+     if(!res.ok)throw Error()
+     const {rows}=await res.json()
+     if(version!==request)return
+     list.replaceChildren()
+     if(!rows.length)list.textContent='最近还没有访客'
+     for(const row of rows){
+       const li=document.createElement('li')
+       li.textContent=describe(row)
+       list.append(li)
+     }
+   }catch{if(version===request)list.textContent='加载失败，请重新展开'}
+ }
+ history.ontoggle=()=>{if(history.open)loadVisits()}
+ window.yardArrival=row=>{
+   notice(describe(row))
+   clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>msg.hidden=true,5500)
+   if(dialog.open&&history.open)loadVisits()
+ }
  const status=t=>$('ownerNote').textContent=t
- settings.onclick=()=>{keys={};stopWalk();status('');dialog.showModal()}
+ settings.onclick=()=>{keys={};stopWalk();status('');dialog.showModal();if(history.open)loadVisits()}
  $('closeOwner').onclick=()=>dialog.close()
  async function action(op,field,msg){
    const number=field?$(field).value:undefined
