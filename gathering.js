@@ -78,7 +78,7 @@ const gathering=(()=>{
    $('hangup').hidden=!m&&!voice.loading
    $('hangup').textContent=voice.loading?'取消':'退出语音'
    $('voiceInfo').textContent=!online?'当前可独自走动、坐下。'+(endpoint?'连上后即可加入语音。':'请从线上分享链接进入多人院子。'):
-   '公开院子，任何访客都能加入收听。开麦后，加入语音的人都能听见你。切到后台会退出语音。'+(others.size?'':' 等朋友打开同一链接，一起聊聊。')
+   '进院后可以加入收听。开麦后，加入语音的人都能听见你。切到后台会退出语音。'+(others.size?'':' 等朋友打开同一链接，一起聊聊。')
  }
  function view(v){third=v;$('followCam').textContent=third?'第一视角':'看自己';dirty=true}
  $('followCam').onclick=()=>view(!third)
@@ -193,7 +193,15 @@ const gathering=(()=>{
    if(voice.mode||voice.loading)voice.end()
    if(phase!=='院内已满')phase=endpoint?'重连中':'单人'
    refresh()
-   if(reconnect&&!document.hidden&&endpoint)timer=setTimeout(connect,Math.min(30000,1800*2**retry++)+Math.random()*600)
+   if(reconnect&&!document.hidden&&endpoint)timer=setTimeout(async()=>{
+     if(!local){
+       try{
+         const r=await fetch('/yard/access',{method:'POST',headers:{'Content-Type':'application/json'},body:'{"op":"status"}'})
+         if(r.ok&&!(await r.json()).valid){location.reload();return}
+       }catch{}
+     }
+     connect()
+   },Math.min(30000,1800*2**retry++)+Math.random()*600)
  }
  function connect(){
    clearTimeout(timer)

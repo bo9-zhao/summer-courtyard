@@ -94,3 +94,13 @@ body.inCar #lounge{top:auto;bottom:calc(134px + env(safe-area-inset-bottom))}
 #lounge[hidden],#callBar button[hidden],#lounge button[hidden]{display:none}
 #summon[aria-expanded=true]~#callBar{display:none}
 @media(max-width:365px){#visitTools{left:calc(3vw + 171px)}#visitTools button{padding-inline:6px}}
+#ownerButton{width:100%;margin-top:10px}
+#ownerDialog{width:min(90vw,366px);max-height:88vh;overscroll-behavior:contain;background:#172921;color:#fff8e9;border:1px solid #f6efdb52;border-radius:22px;padding:18px;text-align:left;user-select:text}
+#ownerDialog::backdrop{background:#06150fa6}
+#ownerDialog form{margin:14px 0;border-top:1px solid #ffffff28;padding-top:14px}
+#ownerDialog form div{display:flex;gap:10px}
+#ownerDialog input{min-width:0;flex:1;border:1px solid #fff4;border-radius:14px;padding:10px 12px;background:#fff1;color:inherit;font-size:17px;letter-spacing:2px}
+#ownerDialog input::placeholder{font-size:14px;color:#f4f0e3ba}
+#ownerDialog p{font-size:13px;line-height:1.65;color:#dfebdc;margin:6px 0 10px}
+#ownerDialog form button{background:#ffe2ae;color:#14261b;padding-inline:18px}
+#ownerNote{display:block;color:#fbe1ac;font-size:14px;margin:6px 0}#forgetDevice{font-size:13px;background:none;border:0;opacity:.85;padding-left:0}

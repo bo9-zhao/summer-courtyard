@@ -2,3 +2,6 @@
 /node_modules/
 /textures/
 /.wrangler/
+.dev.vars*
+.env*
+*.secrets.json

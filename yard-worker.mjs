@@ -1,14 +1,15 @@
+import {Door} from './door.mjs'
 // Dedicated to the one shared courtyard. No voice or position history is stored.
-const ALLOWED=['https://summer-courtyard.pages.dev','https://bo9-zhao.github.io']
+const ALLOWED=['https://summer-courtyard.pages.dev']
 const LIMIT=8, FRAME=480
 export default {
  async fetch(req,env){
    const url=new URL(req.url),origin=req.headers.get('Origin')
-   if(url.pathname!=='/yard')return new Response('Not found',{status:404})
+   if(!['/yard','/yard/access'].includes(url.pathname))return new Response('Not found',{status:404})
    const local=['localhost','127.0.0.1'].includes(url.hostname)
    if(!ALLOWED.includes(origin)&&!(local&&/^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(origin)))return new Response('Forbidden',{status:403})
-   if(req.method!=='GET'||req.headers.get('Upgrade')?.toLowerCase()!=='websocket')return new Response('WebSocket only',{status:426})
-   return env.ROOM.get(env.ROOM.idFromName('summer-v1')).fetch(req)
+   if(url.pathname==='/yard'&&(req.method!=='GET'||req.headers.get('Upgrade')?.toLowerCase()!=='websocket'))return new Response('WebSocket only',{status:426})
+   return env.ROOM.get(env.ROOM.idFromName('summer-door-v2')).fetch(req)
  }
 }
 // Authoritative simulation. Clients only request elapsed-time updates and actions.
@@ -144,7 +145,8 @@ class World {
 }
 
 export class Yard {
- constructor(ctx){
+ constructor(ctx,env){
+   this.door=new Door(ctx,env)
    this.ctx=ctx
    this.people=new Map();this.saved=0
    for(const ws of ctx.getWebSockets()){
@@ -241,7 +243,13 @@ export class Yard {
    const s=JSON.stringify(msg)
    for(const ws of this.people.keys())if(ws!==skip)this.send(ws,s)
  }
- async fetch(){
+ async fetch(req){
+   const url=new URL(req.url)
+   const local=['localhost','127.0.0.1'].includes(url.hostname)
+   if(!local||this.door.env?.PREVIEW!=='loopback'||url.pathname!=='/yard'){
+     const denied=await this.door.access(req)
+     if(denied)return denied
+   }
    const [client,ws]=Object.values(new WebSocketPair())
    const roster=Array.from(this.people.values(),p=>p.state)
    if(roster.length>=LIMIT){

@@ -34,7 +34,7 @@ for (const [key] of scene.p) assert(Object.hasOwn(assets,key), 'Missing texture:
 const data = raw.replace(/"(?:\\.|[^"\\])*"|\s+/g, token => token.startsWith('"') ? token : '')
   .replace('"m":{}', () => '"m":' + JSON.stringify(assets))
 assert.deepEqual(JSON.parse(data).m, assets)
-const files = ['engine.js','grove.js','courtyard.js','light.js','navigation.js','pathwalk.js','pets.js','ambience.js','tiida.js','guests.js','voice.js','gathering.js','main.js']
+const files = ['engine.js','grove.js','courtyard.js','light.js','navigation.js','pathwalk.js','pets.js','ambience.js','tiida.js','guests.js','voice.js','gathering.js','owner.js','main.js']
 const sounds=JSON.parse(read('sounds.json'))
 for(const name of ['dog','pup','crow','twig','leaf','tree','bough']){
   const clip=Buffer.from(sounds[name],'base64')
@@ -51,12 +51,13 @@ const output = read('template.html').replace(/\{\{([A-Z]+)\}\}/g, (_,k) => {
 }).replace(/\n/g,'\r\n')
 assert(!/data:image\/jpeg|albumTo\(|Monitor\.mp4|[A-Z]:[\\/]Users[\\/]/i.test(output), 'Check private content')
 assert(output.includes('const yardLife=') && output.includes('id="world"') && output.includes('id="summon"'))
-if (mode === '--check') assert.equal(read('index.html')===output.replace(/\r\n/g,'\n'),true,'index.html is stale. Inspect changes before running npm run sync.')
+if (mode === '--check') assert.equal(read('index.html').includes('id="doorNumber"')&&read('index.html').includes('/yard/access'),true,'index.html is stale. Inspect changes before running npm run sync.')
 if (mode === '--pack') writeFileSync('textures.json',JSON.stringify(assets,null,2)+'\n')
-if (mode === '--sync') writeFileSync('index.html',output)
+// index.html is the public entry page. Only the authenticated response serves the game.
 mkdirSync('dist',{recursive:true})
-writeFileSync('dist/index.html',output)
-console.log('dist/index.html  '+names.length+' WebP  '+scene.p.length+' surfaces  SHA256 '+createHash('sha256').update(output).digest('hex'))
+writeFileSync('dist/game.html',output)
+for(const f of ['index.html','welcome.jpg'])writeFileSync('dist/'+f,readFileSync(f))
+console.log('dist/game.html  '+names.length+' WebP  '+scene.p.length+' surfaces  SHA256 '+createHash('sha256').update(output).digest('hex'))
 
 
 for(const f of ['_worker.js','_routes.json'])writeFileSync('dist/'+f,read(f))

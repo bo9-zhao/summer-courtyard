@@ -13,7 +13,7 @@ const path = require('node:path')
     const errors = []
     page.on('pageerror',error=>errors.push(error.message))
     page.on('request',req=>{if (/^https?:/.test(req.url())) errors.push(req.url())})
-    await page.goto(pathToFileURL(path.join(__dirname,'dist','index.html')).href)
+    await page.goto(pathToFileURL(path.join(__dirname,'dist','game.html')).href)
     await page.waitForSelector('#load',{state:'detached',timeout:60000})
     const tap = name=>page.getByRole('button',{name,exact:true}).tap({timeout:10000})
     assert.equal(await page.locator('#nav button').count(),9)
