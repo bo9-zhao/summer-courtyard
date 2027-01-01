@@ -6,7 +6,7 @@ function controls(buttons){
  for(const [label,action,sel] of buttons){let btn=document.createElement('button');btn.textContent=label;btn.onclick=()=>{action();btn.blur()};btn.className=sel?'on':'';$('nav').append(btn)}
 }
 function walkMenu(){controls(points.map(([name],i)=>[name,()=>go(i),idx===i]))}
-function go(i){if(yardCar?.driving)yardCar.exit(true);stopWalk();yardLife.cancel();[,x,z,h,a,pitch]=points[i];if(yardCar?.occupied(x,z))[x,z]=yardCar.stepOut();idx=i;scroll=0;zoom=1;dirty=true;keys={};y=h+elev(x,z);resize();walkMenu()}
+function go(i){if(Number.isFinite(x))gathering.preset(i);if(yardCar?.driving)yardCar.exit(true);stopWalk();yardLife.cancel();[,x,z,h,a,pitch]=points[i];if(yardCar?.occupied(x,z))[x,z]=yardCar.stepOut();idx=i;scroll=0;zoom=1;dirty=true;keys={};y=h+elev(x,z);resize();walkMenu()}
 function elev(x,z){return z>R&&z<F?.15*T.MathUtils.smoothstep(x,Tp-.48,Tp-.12):0}
 function room(x,z){return !yardCar?.occupied(x,z)&&(x>.55+1-z*.061 || passage(x,z))&&x<W-.44&&z>.48&&z<25.1&&(z<=F-.2||x<Tp-.4)&&(z>R||x<Tp-.36||z<R-.38)&&!obs.some(([j,k,r])=>(j-x)**2+(k-z)**2<r*r)}
 function resize(){let asp=innerWidth/innerHeight;cam.aspect=asp;cam.fov=2*Math.atan(Math.min(1.17,Math.max(.52,1.03/asp))*zoom)*180/Math.PI;cam.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);dirty=true}

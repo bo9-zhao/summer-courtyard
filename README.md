@@ -53,3 +53,13 @@
 
 轻点车身或上车，拖动环顾。驾驶位、后排、车外轮换，点击当前座位名称可回正。左右键转向，前进和倒车松手即停。键盘 WASD 或方向键驾驶，E 上下车，V 切视角，R 停回大门，Esc 下车。
 tiida.js 包含车身、内饰、驾驶操作与碰撞。panels.json 仅含前脸、尾部饰条和灯的 WebP 材质。内饰按浅色左舵车估建，前后车牌共用 tiida.js 中的 plate 字段，公开版会显示该号码。
+
+## 同院与语音
+
+guests.js 绘制人物，gathering.js 管理视角、座位与房间，voice.js 负责语音。网络版本使用公共房间，最多同时 8 位，按连接自动分配临时昵称和衣服。点空地移动，拖动环顾，点坐下使用小板凳，可点身边的桌边凳。切换到第一视角可保留原本的漫游方式。人物位置、朝向、坐姿和驾车位置标记同步，动物、车辆模型和物件互动保持本机运行。直接打开 HTML 可单人游玩。
+
+院内语音单独加入，默认关闭。加入后在同一公开房间收发音频，未加入者不接收。离开、切后台或掉线会关闭语音，重新加入需主动操作。语音由房间实时转发，不写入数据库或文件，不是端到端加密。支持 HTTPS 下的 Web Audio 和麦克风，部分内置浏览器需要改用系统浏览器。
+
+联机后端为单独的 Cloudflare Worker。yard-worker.mjs 和 wrangler.jsonc 需要用 Wrangler 4 部署，配置一个 SQLite Durable Object 类，房间仅使用当前 WebSocket 附件。不要将令牌放在仓库或网页。仅更新静态页面不会更新后端。若更换地址，请同步修改 gathering.js 中的连接地址和后端的允许来源后重新构建。通过 wrangler dev --local --port 8792 启动房间，用本地 HTTP 服务打开 dist，前端在 localhost 或 127.0.0.1 自动连接本地端口。
+
+线上客户端统一连接 wss://summer-courtyard.pages.dev/yard 。Cloudflare Pages 部署 dist 目录时应包含 _routes.json 和 _worker.js，由 /yard 转发握手给 summer-courtyard-live 房间。GitHub Pages 仅提供静态网页。

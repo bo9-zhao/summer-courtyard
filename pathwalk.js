@@ -17,6 +17,7 @@ function visiblePath(x1,z1,x2,z2){
  return true
 }
 function travel(tx,tz){
+ gathering.release()
  stopWalk();if(!room(tx,tz)){notice('这里有遮挡，试试旁边的空地');return false}
  if(visiblePath(x,z,tx,tz))route=[[tx,tz]]
  else{
@@ -55,16 +56,16 @@ function travel(tx,tz){
 function tapGround(ex,ey){
  const ray=new T.Raycaster()
  cam.updateMatrixWorld();ray.setFromCamera({x:ex/innerWidth*2-1,y:1-ey/innerHeight*2},cam)
- if(yardCar.driving||yardCar.pick(ray)||yardLife.pick(ray))return;const d=ray.ray.direction
+ if(yardCar.driving||yardCar.pick(ray)||yardLife.pick(ray)||gathering.pick(ray))return;const d=ray.ray.direction
  if(d.y>=-.026){notice('轻点脚下的路面即可走过去');return}
- let t=-cam.position.y/d.y,tx=x+t*d.x,tz=z+t*d.z
+ let t=-cam.position.y/d.y,tx=cam.position.x+t*d.x,tz=cam.position.z+t*d.z
  const dy=elev(tx,tz)||(tz>=24&&tx>=1.2?.035:0)
- t=(dy-cam.position.y)/d.y;tx=x+t*d.x;tz=z+t*d.z
+ t=(dy-cam.position.y)/d.y;tx=cam.position.x+t*d.x;tz=cam.position.z+t*d.z
  if(!room(tx,tz)){
    if(tx>W+.4||tz>26||tx<-3||tz<0){notice('请点院子里的空地');return}
    for(let i=1;i<10;i++){
     const k=t-i*.085
-    if(room(x+k*d.x,z+k*d.z)){tx=x+k*d.x;tz=z+k*d.z;break}
+    if(room(cam.position.x+k*d.x,cam.position.z+k*d.z)){tx=cam.position.x+k*d.x;tz=cam.position.z+k*d.z;break}
    }
  }
  travel(tx,tz)

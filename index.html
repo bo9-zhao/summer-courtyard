@@ -46,8 +46,67 @@ header>div:last-child{display:flex;align-items:center}
 #velocity{font-size:11px;padding:7px}
 }
 @media(max-height:450px){#ride{top:65px}.trip{top:8px}.inCar header{background:none}.dash{bottom:5px}.inCar h1,.inCar small,.inCar #share{display:none}.inCar #notice{top:59px;font-size:12px;padding:7px 14px}}
+
+#visitTools,#callBar,#lounge{position:fixed;z-index:5}
+#visitTools{top:calc(94px + env(safe-area-inset-top));left:calc(3vw + 178px);display:flex;align-items:center}
+#callBar{right:3vw;top:calc(94px + env(safe-area-inset-top));display:flex;gap:3px}
+#visitTools button,#callBar button{font-size:14px;padding:9px 12px;background:#14201bd9}
+#people[aria-expanded=true],#micQuick.live,#lounge .visActions #speak{background:#ffe0ab;color:#352110}
+#micQuick.live{box-shadow:inset 0 0 0 1px #e29369}
+#lounge{right:3vw;top:calc(144px + env(safe-area-inset-top));width:min(342px,94vw);padding:15px 16px 18px;background:#14201bf7;border:1px solid #fff4;border-radius:20px;box-shadow:0 8px 36px #0003;max-height:calc(100dvh - 165px - env(safe-area-inset-top));overflow:auto;touch-action:pan-y;z-index:7}
+#lounge p{font-size:13px;color:#e2ddcf;line-height:1.55;margin:13px 0}
+#lounge button{padding:10px 12px;font-size:14px}
+#lounge #dismiss{font-size:22px;padding:0 8px;background:transparent;color:#fff;border:0}
+.visHead,.guestRow,.visActions{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.visActions button{flex:1}
+.visHead strong{font-size:17px;letter-spacing:1px}
+.guestRow{padding:9px 0;border-bottom:1px solid #ffffff1f;font-size:14px}
+.guestRow span:last-child{margin-left:auto;font-size:12px;color:#c9d8ce}
+.guestRow i{width:12px;height:12px;border:1px solid #fff6;border-radius:50%}
+.guestRow.active span:last-child{color:#8feab4}
+#lounge button:disabled{opacity:.51}
+body.hide #visitTools,body.album #visitTools,body.inCar #visitTools,body.album #callBar,body.album #lounge,#summon[aria-expanded=true]~#visitTools{display:none}
+body.hide:not(.voiceOn) #callBar,body.hide #lounge{display:none}
+body.hide.voiceOn #people{display:none}
+body.inCar #callBar{top:auto;bottom:calc(86px + env(safe-area-inset-bottom))}
+body.inCar #lounge{top:auto;bottom:calc(134px + env(safe-area-inset-bottom))}
+@media(max-width:750px),(max-height:550px){
+ #visitTools,#callBar{top:calc(72px + env(safe-area-inset-top))}
+ #visitTools button,#callBar button{font-size:13px;padding:10px}
+ #lounge{top:calc(118px + env(safe-area-inset-top));max-height:calc(100dvh - 138px - env(safe-area-inset-top))}
+}
+@media(max-width:560px){
+ #callBar{top:calc(118px + env(safe-area-inset-top));left:3vw;right:auto}
+ #lounge{top:calc(165px + env(safe-area-inset-top));left:3vw;max-height:calc(100dvh - 180px - env(safe-area-inset-top))}
+ #notice{top:calc(169px + env(safe-area-inset-top));font-size:13px;max-width:94vw;text-align:center;white-space:normal;z-index:8}
+ body.inCar #callBar{left:auto;right:3vw}
+ body.inCar #lounge{top:auto;bottom:calc(135px + env(safe-area-inset-bottom))}
+}
+@media(max-width:348px){#visitTools button{padding-inline:7px}}
+@media(max-height:450px){
+ #visitTools,#callBar{top:65px}
+ #lounge,body.inCar #lounge{inset:6px 3vw auto auto;max-height:calc(100dvh - 12px)}
+ #notice{top:112px;z-index:8}
+}
+
+#visitTools button:hover,#callBar button:hover{color:#fff}
+#callBar #people[aria-expanded=true],#callBar #micQuick.live{color:#352110}
+#lounge .visActions{position:sticky;bottom:-16px;background:#14201b;padding:5px 0}
+#lounge[hidden],#callBar button[hidden],#lounge button[hidden]{display:none}
+#summon[aria-expanded=true]~#callBar{display:none}
+@media(max-width:365px){#visitTools{left:calc(3vw + 171px)}#visitTools button{padding-inline:6px}}
 </style>
 <body><div id="notice" role="status" hidden></div><button id="stop" hidden>停下</button><div id="hint">轻点地面行走 · 拖动画面环顾</div><button id="summon" aria-expanded="false" aria-controls="dogPanel"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="4" cy="10" rx="2.5" ry="3.5" transform="rotate(-23 4 10)"/><ellipse cx="9" cy="5" rx="2.5" ry="3.6"/><ellipse cx="15.5" cy="5" rx="2.5" ry="3.6"/><ellipse cx="20" cy="10" rx="2.5" ry="3.5" transform="rotate(23 20 10)"/><path d="M12 10C8 10 3 16 4 19S9 21 12 21 19 23 20 19 16 10 12 10"/></svg>唤狗</button><div id="dogPanel" hidden></div><button id="ride"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 17v-5l2-2 2-5h10l2 5 2 2v5H3Zm2-7h14M6 17v3m12-3v3M5 14h3m8 0h3"/></svg>上车</button>
+<div id="visitTools">
+<button id="sitDown">坐下</button><button id="followCam">第一视角</button>
+</div>
+<div id="callBar"><button id="people" aria-expanded="false"><span id="count">连接中</span> · 语音</button><button id="micQuick" hidden></button></div>
+<section id="lounge" hidden aria-label="院里的人和语音">
+ <div class="visHead"><strong id="presence">院里的人</strong><button id="dismiss" aria-label="收起">×</button></div>
+ <div id="guestList"></div>
+ <p id="voiceInfo">公开院子，任何访客都能加入收听。开麦后同一语音房里的人能听见你。切到后台会退出语音。</p>
+ <div class="visActions"><button id="speak">开麦加入</button><button id="hear">仅收听</button><button id="hangup" hidden>退出语音</button></div>
+</section>
 <section id="driving" hidden aria-label="驾驶操作">
 <div class="trip"><button id="seat" title="回正视角">驾驶位</button><button id="viewCar">后排</button><button id="parkCar">停回大门</button><button id="exitCar">下车</button></div>
 <div class="dash"><div><button data-drive="left" aria-label="左转">◀</button><button data-drive="right" aria-label="右转">▶</button></div><output id="velocity">P  0 km/h</output><div><button data-drive="back">倒车</button><button data-drive="gas">前进</button></div></div></section><canvas id="world"></canvas><header><div><h1>回家</h1><small id="sub">夏日老院</small></div><div><button id="sound" aria-label="院子声音" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="onAir" d="M16 8q3 4 0 8m3-11q6 7 0 14"/><path class="offAir" d="m16 10 5 5m0-5-5 5"/></svg></button><button id="share">分享</button><button id="clean">净画面</button><button id="full">全屏</button></div></header><footer><div id="nav"></div><span id="status">点击地面行走　拖动环顾　WASD 移动</span></footer>
@@ -502,7 +561,7 @@ function controls(buttons){
  for(const [label,action,sel] of buttons){let btn=document.createElement('button');btn.textContent=label;btn.onclick=()=>{action();btn.blur()};btn.className=sel?'on':'';$('nav').append(btn)}
 }
 function walkMenu(){controls(points.map(([name],i)=>[name,()=>go(i),idx===i]))}
-function go(i){if(yardCar?.driving)yardCar.exit(true);stopWalk();yardLife.cancel();[,x,z,h,a,pitch]=points[i];if(yardCar?.occupied(x,z))[x,z]=yardCar.stepOut();idx=i;scroll=0;zoom=1;dirty=true;keys={};y=h+elev(x,z);resize();walkMenu()}
+function go(i){if(Number.isFinite(x))gathering.preset(i);if(yardCar?.driving)yardCar.exit(true);stopWalk();yardLife.cancel();[,x,z,h,a,pitch]=points[i];if(yardCar?.occupied(x,z))[x,z]=yardCar.stepOut();idx=i;scroll=0;zoom=1;dirty=true;keys={};y=h+elev(x,z);resize();walkMenu()}
 function elev(x,z){return z>R&&z<F?.15*T.MathUtils.smoothstep(x,Tp-.48,Tp-.12):0}
 function room(x,z){return !yardCar?.occupied(x,z)&&(x>.55+1-z*.061 || passage(x,z))&&x<W-.44&&z>.48&&z<25.1&&(z<=F-.2||x<Tp-.4)&&(z>R||x<Tp-.36||z<R-.38)&&!obs.some(([j,k,r])=>(j-x)**2+(k-z)**2<r*r)}
 function resize(){let asp=innerWidth/innerHeight;cam.aspect=asp;cam.fov=2*Math.atan(Math.min(1.17,Math.max(.52,1.03/asp))*zoom)*180/Math.PI;cam.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);dirty=true}
@@ -554,6 +613,7 @@ function visiblePath(x1,z1,x2,z2){
  return true
 }
 function travel(tx,tz){
+ gathering.release()
  stopWalk();if(!room(tx,tz)){notice('这里有遮挡，试试旁边的空地');return false}
  if(visiblePath(x,z,tx,tz))route=[[tx,tz]]
  else{
@@ -592,16 +652,16 @@ function travel(tx,tz){
 function tapGround(ex,ey){
  const ray=new T.Raycaster()
  cam.updateMatrixWorld();ray.setFromCamera({x:ex/innerWidth*2-1,y:1-ey/innerHeight*2},cam)
- if(yardCar.driving||yardCar.pick(ray)||yardLife.pick(ray))return;const d=ray.ray.direction
+ if(yardCar.driving||yardCar.pick(ray)||yardLife.pick(ray)||gathering.pick(ray))return;const d=ray.ray.direction
  if(d.y>=-.026){notice('轻点脚下的路面即可走过去');return}
- let t=-cam.position.y/d.y,tx=x+t*d.x,tz=z+t*d.z
+ let t=-cam.position.y/d.y,tx=cam.position.x+t*d.x,tz=cam.position.z+t*d.z
  const dy=elev(tx,tz)||(tz>=24&&tx>=1.2?.035:0)
- t=(dy-cam.position.y)/d.y;tx=x+t*d.x;tz=z+t*d.z
+ t=(dy-cam.position.y)/d.y;tx=cam.position.x+t*d.x;tz=cam.position.z+t*d.z
  if(!room(tx,tz)){
    if(tx>W+.4||tz>26||tx<-3||tz<0){notice('请点院子里的空地');return}
    for(let i=1;i<10;i++){
     const k=t-i*.085
-    if(room(x+k*d.x,z+k*d.z)){tx=x+k*d.x;tz=z+k*d.z;break}
+    if(room(cam.position.x+k*d.x,cam.position.z+k*d.z)){tx=cam.position.x+k*d.x;tz=cam.position.z+k*d.z;break}
    }
  }
  travel(tx,tz)
@@ -1116,7 +1176,7 @@ const yardSound=(()=>{
  function position(t){
    const {who,gain,pan,level}=active
    const dx=who.i-x,dz=who.j-z,d=Math.hypot(dx,dz)
-   gain.gain.setTargetAtTime(level/(1+(who.isDog===undefined ? .084 : .045)*Math.max(0,d-2)),t,.035)
+   gain.gain.setTargetAtTime((document.body.classList.contains("voiceOn")?.24:1)*level/(1+(who.isDog===undefined ? .084 : .045)*Math.max(0,d-2)),t,.035)
    if(pan)pan.pan.setTargetAtTime(.47*(dx*Math.cos(a)+dz*Math.sin(a))/Math.max(1,d),t,.09)
  }
  function play(name,who,t,rate){
@@ -1739,7 +1799,7 @@ yardCar=(()=>{
  }
  function enter(){
    if(mode||album>=0)return
-   stopWalk();yardLife.cancel();release()
+   gathering.release();stopWalk();yardLife.cancel();release()
    document.body.classList.remove('hide');document.body.classList.add('inCar')
    $('hint').hidden=true;panel.hidden=false;idx=-1
    setView(1);camera()
@@ -1818,6 +1878,455 @@ yardCar=(()=>{
 })()
 
 
+// One instanced body per guest, with separate transforms for hips, knees and arms.
+const visitors=['青禾','晚杏','阿蓝','小桃','竹青','木槿','云朵','麦芽']
+const jackets=[0x248378,0xd98738,0x396da6,0xc95857,0x708944,0x865e91,0xd7d3c4,0xd6ac45]
+function makeGuest(id,own){
+ const group=new T.Group(),skin=[0xe3a67d,0xeabd96,0xd69a70,0xf0bc92][(id-1)%4],hair=0x281e1c
+ const top=jackets[id-1],pants=[0x2d3745,0x3e4755,0x697077,0x3c4149][id%4],white=0xf1eee2
+ const parts=[],body=new T.InstancedMesh(new T.SphereGeometry(1,14,10),new T.MeshLambertMaterial(),90)
+ body.frustumCulled=false;body.instanceMatrix.setUsage(T.DynamicDrawUsage)
+ group.add(body);scene.add(group)
+ function joint(parent,x,y,z){
+   let o=new T.Object3D();o.position.set(x,y,z);parent.add(o);return o
+ }
+ function blob(parent,color,x,y,z,w,h,d,angle=0){
+   const o=joint(parent,x,y,z);o.scale.set(w,h,d);o.rotation.z=angle
+   body.setColorAt(parts.length,new T.Color(color));parts.push(o);return o
+ }
+ const rig=new T.Group(),hip=joint(rig,0,.91,0),spine=joint(hip,0,0,0),head=joint(spine,0,.647,-.012)
+ const long=id%2===0
+ blob(hip,pants,0,-.015,0,.162,.121,.119)
+ blob(spine,top,0,.219,0,.172,.301,.126)
+ blob(spine,top,0,.362,0,.208,.129,.121)
+ blob(spine,top,0,.093,0,.173,.116,.126)
+ blob(spine,top,0,.18,.013,.167,.197,.122)
+ blob(spine,white,-.082,.355,-.109,.023,.015,.007)
+ blob(spine,top,0,.44,.013,.153,.046,.123)
+ blob(spine,white,0,.473,0,.098,.026,.089)
+ blob(spine,skin,0,.514,0,.066,.091,.068)
+ blob(head,skin,0,.009,0,.113,.147,.119)
+ blob(head,skin,0,-.033,-.018,.103,.099,.105)
+ blob(head,skin,0,-.015,-.123,.016,.017,.015)
+ blob(head,0x9a594c,0,-.058,-.116,.028,.005,.004)
+ blob(head,hair,0,.087,.016,.125,.096,.136)
+ blob(head,hair,0,.02,.067,.114,.121,.077)
+ blob(head,hair,long?.045:-.049,.102,-.076,.088,.047,.052,long?.39:-.39)
+ if(long){
+   blob(head,hair,0,.031,.135,.071,.068,.067)
+   blob(head,hair,0,-.069,.164,.055,.137,.049)
+ }
+ const legs=[],arms=[]
+ for(const sign of [-1,1]){
+   blob(head,skin,sign*.11,-.005,.002,.021,.035,.018)
+   blob(head,hair,sign*.104,.053,0,.019,.068,.065)
+   blob(head,hair,sign*.043,.006,-.113,.009,.012,.006)
+   blob(head,hair,sign*.043,.033,-.108,.022,.004,.006,-.08*sign)
+   const leg=joint(hip,sign*.089,0,0),knee=joint(leg,0,-.412,0),foot=joint(knee,0,-.411,0)
+   blob(leg,pants,0,-.175,0,.088,.265,.102)
+   blob(knee,pants,0,-.005,0,.067,.081,.077)
+   blob(knee,pants,0,-.167,.008,.069,.225,.075)
+   blob(knee,pants,0,-.315,.003,.055,.091,.058)
+   blob(foot,white,0,-.019,-.048,.074,.058,.139)
+   blob(foot,0xb8b7af,0,-.049,-.048,.076,.033,.142)
+   blob(foot,pants,0,.015,-.042,.051,.026,.068)
+   legs.push({leg,knee,foot,sign})
+   const shoulder=joint(spine,sign*.181,.371,0),elbow=joint(shoulder,0,-.28,0)
+   blob(shoulder,top,0,-.077,0,.07,.15,.077)
+   blob(shoulder,skin,0,-.211,0,.045,.107,.047)
+   blob(elbow,skin,0,-.107,0,.043,.155,.047)
+   blob(elbow,skin,0,-.275,-.004,.033,.077,.048)
+   blob(elbow,skin,-sign*.025,-.252,-.028,.02,.037,.018)
+   arms.push({shoulder,elbow,sign})
+ }
+ body.count=parts.length
+ const shadowMat=new T.MeshBasicMaterial({map:sh,color:0x15150d,transparent:true,opacity:.97,depthWrite:false})
+ const shadow=new T.Mesh(new T.PlaneGeometry(1.23,1.08),shadowMat)
+ shadow.rotation.x=-Math.PI/2;shadow.position.y=.046;shadow.position.z=.065;group.add(shadow)
+ const bench=new T.InstancedMesh(new T.BoxGeometry(1,1,1),new T.MeshLambertMaterial({color:0x996443}),5)
+ const tmp=new T.Object3D()
+ for(let n=0;n<5;n++){
+   tmp.position.set(n?(n%2?.15:-.15):0,n?.165:.352,n?(n>2?.12:-.12):0)
+   tmp.scale.set(...(n?[.042,.34,.042]:[.407,.048,.335]));tmp.updateMatrix();bench.setMatrixAt(n,tmp.matrix)
+ }
+ group.add(bench)
+ const c=document.createElement('canvas');c.width=280;c.height=80
+ const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace
+ const badge=new T.Sprite(new T.SpriteMaterial({map,transparent:true,depthWrite:false}))
+ badge.scale.set(.91,.257,1);group.add(badge);badge.visible=!own
+ let label='',step=0,stride=0,sit=0,last=0,angle=0
+ function update(px,pz,bearing,seat,driving,moving,voice,talk,dt,visible){
+   group.visible=visible
+   const ease=1-Math.exp(-12*dt)
+   if(!last){angle=bearing;sit=seat?1:0;last=1}
+   angle+=Math.atan2(Math.sin(bearing-angle),Math.cos(bearing-angle))*ease
+   group.position.set(px,elev(px,pz),pz);group.rotation.y=-angle
+   if(!visible)return
+   const name=(talk?'◖ )) ':voice===2?'● ':voice===1?'♫ ':'')+visitors[id-1]+(driving?' · 驾车':'')
+   if(!own&&label!==name){
+     const g=c.getContext('2d');label=name
+     g.clearRect(0,0,280,80);g.fillStyle=talk?'#167258':'#142424dd'
+     g.beginPath();g.roundRect(4,5,272,70,35);g.fill()
+     g.fillStyle='#fff8e9';g.font='bold 37px sans-serif';g.textAlign='center';g.fillText(name,140,54,250);map.needsUpdate=true
+   }
+   sit+=((seat?1:0)-sit)*ease;stride+=((moving&&!seat?1:0)-stride)*ease
+   step+=dt*9.6
+   const swing=Math.sin(step)*stride,breath=Math.sin(performance.now()*.0026+id)
+   bench.visible=seat===1;body.visible=shadow.visible=!driving
+   badge.position.y=1.974-.45*sit
+   if(driving)return
+   hip.position.y=.91-(seat>=2?.48:.435)*sit+.026*stride*Math.sin(step)**2
+   spine.rotation.x=-.07*sit-.048*stride+.012*breath
+   head.rotation.y=.066*breath;head.rotation.x=.025*breath+(talk?.04*Math.sin(step*2):0)
+   for(const {leg,knee,foot,sign} of legs){
+     const phase=sign*swing
+     leg.rotation.x=(seat>=2?1.74:1.615)*sit+.48*phase+.15*stride
+     knee.rotation.x=-(seat>=2?1.82:1.70)*sit-.16*stride-.57*Math.max(0,-sign*Math.cos(step))*stride
+     foot.rotation.x=-knee.rotation.x-leg.rotation.x
+   }
+   for(const {shoulder,elbow,sign} of arms){
+     shoulder.rotation.z=sign*(.098+.053*stride)
+     shoulder.rotation.x=-.10-.44*sign*swing+.41*sit
+     elbow.rotation.x=.24+.21*stride+.86*sit
+   }
+   rig.updateMatrixWorld(true)
+   parts.forEach((p,i)=>body.setMatrixAt(i,p.matrixWorld));body.instanceMatrix.needsUpdate=true
+ }
+ return {id,group,update,dispose(){
+   group.removeFromParent();map.dispose()
+   for(const m of [body,bench,shadow,badge]){if(m!==badge)m.geometry.dispose();m.material.dispose();if(m.isInstancedMesh)m.dispose()}
+ }}
+}
+
+// Live, opt-in audio. 40 ms of companded mono at 12 kHz per packet.
+// No recorder, disk writes, analytics or third-party call service.
+function yardVoice(link,onChange){
+ const RATE=12000,N=480,Context=window.AudioContext||window.webkitAudioContext
+ let context,master,source,proc,stream,token=0,mode=0,loading=false
+ const players=new Map(),active=new Set()
+ const lut=Float32Array.from({length:256},(_,b)=>{
+   const v=b-128;return Math.sign(v)*(Math.pow(256,Math.abs(v)/127)-1)/255
+ })
+ function muteCapture(){
+   if(proc){proc.disconnect();proc.onaudioprocess=null;if(proc.port)proc.port.onmessage=null}
+   source?.disconnect()
+   if(stream)for(const t of stream.getTracks()){t.onended=null;t.stop()}
+   stream=proc=source=null
+ }
+ function clear(id){
+   for(const node of active)if(!id||node.guest===id){node.stop();active.delete(node)}
+   if(id)players.delete(id);else players.clear()
+ }
+ function end(listen=false){
+   ++token;loading=false;muteCapture()
+   mode=listen&&context?.state==='running'?1:0
+   if(!mode){clear();context?.close().catch(()=>{});context=master=null}
+   onChange(mode)
+ }
+ function encode(hz,emit){
+   // Input buffers may be 44.1 or 48 kHz. Carry the fractional phase across blocks.
+   let out=new Uint8Array(481),index=1,phase=0,sum=0,count=0,peak=0,hang=0
+   return block=>{
+     for(let i=0;i<block.length;i++){
+       sum+=block[i];count++;phase+=12000
+       if(phase<hz)continue
+       phase-=hz
+       const v=Math.max(-1,Math.min(1,sum/count*1.06))
+       sum=count=0;peak=Math.max(peak,Math.abs(v))
+       out[index++]=128+Math.round(Math.sign(v)*127*Math.log1p(255*Math.abs(v))/Math.log(256))
+       if(index===481){
+         if(peak>.009)hang=8
+         if(hang>0){emit(out);hang--}
+         peak=0;index=1;out=new Uint8Array(481)
+       }
+     }
+   }
+ }
+ async function join(speak){
+   if(!link()){notice('连上院子后再加入语音');return}
+   if(!Context||speak&&!navigator.mediaDevices?.getUserMedia){notice('请用支持麦克风的系统浏览器打开');return}
+   const n=++token
+   muteCapture();loading=true
+   try{
+     if(!context){
+       context=new Context({latencyHint:'interactive'})
+       master=context.createDynamicsCompressor();master.connect(context.destination)
+     }
+     const ctx=context,started=ctx.resume().catch(()=>{})
+     if(speak){
+       const mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1},video:false})
+       if(n!==token){mic.getTracks().forEach(t=>t.stop());return}
+       stream=mic
+       stream.getAudioTracks()[0].onended=()=>{if(n===token)end(true)}
+     }
+     await started
+     if(n!==token)return
+     if(document.hidden||!link()||ctx.state!=='running')throw Error('inactive')
+     if(speak){
+       const send=packet=>{
+         const socket=link()
+         if(n!==token||mode!==2||!socket||document.hidden||socket.bufferedAmount>6000)return
+         socket.send(packet);onChange(2,true)
+       }
+       source=ctx.createMediaStreamSource(stream)
+       if(ctx.audioWorklet&&window.AudioWorkletNode){
+         const code='const encode='+encode.toString()+';class VoiceInput extends AudioWorkletProcessor{constructor(){super();this.consume=encode(sampleRate,b=>this.port.postMessage(b))}process(input){if(input[0]?.[0])this.consume(input[0][0]);return true}}registerProcessor("yard-'+n+'",VoiceInput)'
+         const blob=URL.createObjectURL(new Blob([code],{type:'text/javascript'}))
+         try{
+           await ctx.audioWorklet.addModule(blob)
+           if(n!==token)return
+           proc=new AudioWorkletNode(ctx,'yard-'+n)
+           proc.port.onmessage=e=>send(e.data)
+         }catch{}finally{URL.revokeObjectURL(blob)}
+       }
+       if(n!==token)return
+       if(!proc){
+         const convert=encode(ctx.sampleRate,send)
+         proc=ctx.createScriptProcessor(1024,1,1)
+         proc.onaudioprocess=e=>convert(e.inputBuffer.getChannelData(0))
+       }
+       source.connect(proc);proc.connect(ctx.destination)
+     }
+     mode=speak?2:1;loading=false;onChange(mode)
+   }catch(e){
+     if(n!==token)return
+     end(mode===1)
+     notice(e.name==='NotAllowedError'?'麦克风未授权，可仅收听':'语音无法启动，请检查麦克风或用系统浏览器')
+   }
+ }
+ function play(packet){
+   if(!mode||context?.state!=='running'||document.hidden||packet.length!==N+1)return
+   const id=packet[0],now=context.currentTime
+   let at=players.get(id)||0
+   if(at-now>.32)return
+   if(at<now+.005)at=now+.096
+   const buf=context.createBuffer(1,N,RATE),samples=buf.getChannelData(0)
+   for(let i=0;i<N;i++)samples[i]=lut[packet[i+1]]
+   const node=context.createBufferSource();node.buffer=buf;node.guest=id
+   node.connect(master);active.add(node);node.onended=()=>{active.delete(node);node.disconnect()}
+   node.start(at);players.set(id,at+N/RATE)
+ }
+ return {join,end,clear,play,get mode(){return mode},get loading(){return loading},get audio(){return context}}
+}
+
+const gathering=(()=>{
+ const local=['127.0.0.1','localhost'].includes(location.hostname)
+ const host='summer-courtyard.pages.dev'
+ const endpoint=local?'ws://127.0.0.1:8792/yard':location.protocol==='https:'&&host.includes('.')?'wss://'+host+'/yard':''
+ const others=new Map(),chairs=[[9.66,19.72,Math.PI],[9.44,21.49,0]]
+ let guest=makeGuest(1,true),ws=null,online=false,retry=0,timer,pulse,lastSeen=0,phase='连接中'
+ let myTalk=0,shot=0,lastSend='',lastRefresh=0,first=true,third=!location.hash,seat=0,before=null
+ let prevX=x,prevZ=z,facing=a,lastWalk=0,seatHeading=0
+ function link(){return online&&ws?.readyState===1?ws:null}
+ const voice=yardVoice(link,(v,talking)=>{
+   if(talking){myTalk=performance.now()+360;return}
+   if(link())ws.send(JSON.stringify([v]))
+   if(v!==2)myTalk=0
+   refresh()
+ })
+ function toggle(open){
+   $('lounge').hidden=!open;$('people').setAttribute('aria-expanded',String(open))
+   if(open){stopWalk();refresh()}
+ }
+ function refresh(){
+   $('count').textContent=online?(others.size+1)+'人在院':phase
+   $('presence').textContent=online?'院里的人 · '+(others.size+1):phase
+   $('guestList').replaceChildren()
+   const list=[{id:guest.id,voice:voice.mode,talk:myTalk},...others.values()]
+   for(const p of list){
+     const row=document.createElement('div'),dot=document.createElement('i'),name=document.createElement('span'),tag=document.createElement('span')
+     dot.style.background='#'+jackets[p.id-1].toString(16).padStart(6,'0')
+     name.textContent=visitors[p.id-1]+(p.id===guest.id?'（我）':'')
+     row.className='guestRow'
+     const speaking=p.voice===2&&p.talk>performance.now()
+     if(speaking)row.classList.add('active')
+     tag.textContent=speaking?'正在说话':p.voice===2?'已开麦':p.voice===1?'收听中':'未加入语音'
+     row.append(dot,name,tag);$('guestList').append(row)
+   }
+   const m=voice.mode
+   document.body.classList.toggle('voiceOn',!!m)
+   $('micQuick').hidden=!m&&!voice.loading
+   $('micQuick').classList.toggle('live',m===2)
+   $('micQuick').textContent=voice.loading?'取消开麦':m===2?'● 关麦':'退出收听'
+   $('speak').disabled=$('hear').disabled=!online||voice.loading
+   $('speak').textContent=voice.loading?'正在连接…':m===2?'关麦':m===1?'开麦':'开麦加入'
+   $('hear').hidden=!!m||voice.loading
+   $('hangup').hidden=!m&&!voice.loading
+   $('hangup').textContent=voice.loading?'取消':'退出语音'
+   $('voiceInfo').textContent=!online?'当前可独自走动、坐下。'+(endpoint?'连上后即可加入语音。':'请从线上分享链接进入多人院子。'):
+   '公开院子，任何访客都能加入收听。开麦后，加入语音的人都能听见你。切到后台会退出语音。'+(others.size?'':' 等朋友打开同一链接，一起聊聊。')
+ }
+ function view(v){third=v;$('followCam').textContent=third?'第一视角':'看自己';dirty=true}
+ $('followCam').onclick=()=>view(!third)
+ $('people').onclick=()=>{document.body.classList.remove('hide');toggle($('lounge').hidden)}
+ $('dismiss').onclick=()=>toggle(false)
+ $('hangup').onclick=()=>voice.end()
+ $('micQuick').onclick=()=>voice.end(!voice.loading&&voice.mode===2)
+ $('speak').onclick=()=>{if(voice.mode===2)voice.end(true);else{voice.join(true);refresh()}}
+ $('hear').onclick=()=>{voice.join(false);refresh()}
+ $('clean').addEventListener('click',()=>{if(voice.loading)voice.end()})
+ document.addEventListener('pointerdown',e=>{
+   if(!$('lounge').hidden&&!e.target.closest('#lounge,#callBar'))toggle(false)
+ },true)
+ function release(){
+   if(!seat)return
+   if(before)[x,z]=before
+   seat=0;before=null;$('sitDown').textContent='坐下';y=h+elev(x,z)
+   prevX=x;prevZ=z;lastWalk=0;dirty=true
+ }
+ function sit(n=1){
+   if(yardCar.driving||album>=0)return
+   if(n>=2&&[...others.values()].some(p=>p.pos?.[3]===n)){notice('这张凳子有人坐了');return}
+   stopWalk();keys={};scroll=0;release()
+   if(n>=2){
+     const [i,j,b]=chairs[n-2]
+     if(Math.hypot(i-x,j-z)>3.6){notice('先走近这张凳子');return}
+     before=[x,z];x=i;z=j;a=b
+   }
+   seat=n;seatHeading=a;pitch=-.09;lastWalk=0
+   $('sitDown').textContent='起身';view(true);dirty=true
+ }
+ $('sitDown').onclick=()=>seat?release():sit()
+ function pick(ray){
+   const o=ray.ray.origin,d=ray.ray.direction
+   if(d.y>=0)return false
+   const t=(.329-o.y)/d.y
+   if(t<=0||t>7)return false
+   const k=chairs.findIndex(([i,j])=>Math.abs(o.x+t*d.x-i)<.26&&Math.abs(o.z+t*d.z-j)<.216)
+   if(k===-1)return false
+   if(seat===k+2)release();else sit(k+2)
+   return true
+ }
+ function remove(id){
+   others.get(id)?.actor.dispose();others.delete(id);voice.clear(id)
+ }
+ function add(id,pos=null,v=0){
+   if(others.has(id))remove(id)
+   const actor=makeGuest(id,false);actor.group.visible=false
+   others.set(id,{id,actor,pos,voice:v,talk:0,px:pos?.[0],pz:pos?.[1]})
+ }
+ function state(){
+   if(yardCar.driving){const c=yardCar.state;return [c.cx,c.cz,c.yaw,0,1]}
+   return [x,z,seat?seatHeading:facing,seat,0]
+ }
+ function publish(){
+   if(!link()||ws.bufferedAmount>8000)return
+   const s=state()
+   s[2]=Math.atan2(Math.sin(s[2]),Math.cos(s[2]))
+   const msg=JSON.stringify(s.map(n=>Math.round(n*100)/100))
+   if(lastSend!==msg){ws.send(msg);lastSend=msg}
+ }
+ function receive(data){
+   lastSeen=Date.now()
+   if(data==='!')return
+   if(typeof data!=='string'){
+     const b=new Uint8Array(data),p=others.get(b[0])
+     if(p?.voice===2&&voice.mode){p.talk=performance.now()+390;voice.play(b)}
+     return
+   }
+   const [kind,id,val]=JSON.parse(data)
+   if(kind==='full'){phase='院内已满';refresh();return}
+   if(kind==='hello'){
+     online=true;retry=0;lastSend=''
+     if(id!==guest.id){guest.dispose();guest=makeGuest(id,true)}
+     for(const u of val)add(u.id,u.pos,u.voice)
+     if(first&&Math.hypot(x-8.04,z-17.63)<.05&&id>1&&idx===0&&!location.hash&&!seat&&!yardCar.driving&&!route.length){
+       const starts=[[8.04,17.63],[10.52,17.95],[9.65,16.2],[8.3,16.5],[10.45,16.57],[9.58,18.34],[8.63,18.28],[9,15.94]]
+       const [i,j]=starts[id-1]
+       if(room(i,j)){x=prevX=i;z=prevZ=j;idx=-1;walkMenu();a=facing=Math.atan2(9.2-x,z-17.58)}
+     }
+     first=false;publish()
+   }else if(kind==='join'){add(id);notice(visitors[id-1]+' 进院了')}
+   else if(kind==='leave')remove(id)
+   else if(kind==='taken'){release();sit();notice('凳子有人了，已换小板凳')}
+   else if(kind==='voice'){
+     const p=others.get(id);if(!p)return
+     if(!p.voice&&val&&voice.mode)notice(visitors[id-1]+' 加入语音')
+     p.voice=val;if(val!==2){p.talk=0;voice.clear(id)}
+   }else if(kind==='move'){const p=others.get(id);if(p)p.pos=val;return}
+   refresh()
+ }
+ function close(reconnect){
+   clearTimeout(timer);clearInterval(pulse)
+   const old=ws;ws=null;online=false;old?.close()
+   for(const id of others.keys())remove(id)
+   if(voice.mode||voice.loading)voice.end()
+   if(phase!=='院内已满')phase=endpoint?'重连中':'单人'
+   refresh()
+   if(reconnect&&!document.hidden&&endpoint)timer=setTimeout(connect,Math.min(30000,1800*2**retry++)+Math.random()*600)
+ }
+ function connect(){
+   clearTimeout(timer)
+   if(!endpoint||document.hidden||ws)return
+   let s
+   try{s=ws=new WebSocket(endpoint);s.binaryType='arraybuffer'}catch{close(true);return}
+   lastSeen=Date.now()
+   s.onmessage=e=>{if(s===ws)receive(e.data)}
+   s.onclose=s.onerror=()=>{if(s===ws)close(true)}
+   pulse=setInterval(()=>{
+     if(Date.now()-lastSeen>33000)close(true)
+     else if(link())ws.send('?')
+   },14000)
+ }
+ document.addEventListener('visibilitychange',()=>document.hidden?close(false):connect())
+ window.addEventListener('pagehide',()=>close(false))
+ window.addEventListener('pageshow',connect)
+ window.addEventListener('online',connect)
+ function frame(dt,t){
+   const driving=yardCar.driving
+   if(!Number.isFinite(prevX)){prevX=x;prevZ=z;facing=a}
+   const dx=x-prevX,dz=z-prevZ,r=Math.hypot(dx,dz)
+   prevX=x;prevZ=z
+   if(!seat&&!driving&&r>.0001&&r<.85){
+     facing=Math.atan2(dx,-dz);lastWalk=t+150
+   }else if(!seat&&t>lastWalk)facing=a
+   if(t-shot>86){publish();shot=t}
+   if(!$('lounge').hidden&&t-lastRefresh>290){refresh();lastRefresh=t}
+   for(const p of others.values()){
+     if(!p.pos)continue
+     const [u,v,b,s,d]=p.pos,dist=Math.hypot(u-p.px,v-p.pz)
+     const walk=dist<3&&dist>.028
+     if(!Number.isFinite(dist)||dist>3||s){p.px=u;p.pz=v}
+     else {const k=1-Math.exp(-dt*14);p.px+=(u-p.px)*k;p.pz+=(v-p.pz)*k}
+     p.actor.update(p.px,p.pz,b,s,d,walk,p.voice,p.talk>t,dt,true)
+   }
+   let show=third&&!driving
+   if(!driving){
+     const floor=elev(x,z)
+     if(show){
+       const dirX=-Math.sin(a),dirZ=Math.cos(a)
+       const tilt=T.MathUtils.clamp(.31-pitch,-.21,1.13),horizontal=Math.cos(tilt)
+       let range=(innerWidth>innerHeight?3.16:2.44)*horizontal
+       // Shorten the boom near walls, trees and the parked car.
+       for(let d=.34;d<range;d+=.09){
+         const u=x+d*dirX,v=z+d*dirZ
+         if(u<1.27-v*.061&&!passage(u,v)||u>W-.28||v<.35||v>25.07||yardCar.occupied(u,v)||
+           obs.some(([ox,oz,r])=>Math.hypot(u-ox,v-oz)<r*.63&&Math.hypot(x-ox,z-oz)>r+.1&&Math.hypot(ox-9.63,oz-20.57)>1.21)){
+           range=d-.06;break
+         }
+       }
+       if(range<.84)show=false
+       else{
+         const aim=floor+(seat?.82:1.09)
+         cam.position.set(x+dirX*range,Math.max(.49,aim+Math.tan(tilt)*range),z+dirZ*range)
+         cam.lookAt(x,aim,z)
+       }
+     }
+     if(!show){cam.position.set(x,seat?floor+1.075:y,z);cam.rotation.set(pitch,-a,0,'YXZ')}
+   }
+   guest.update(x,z,seat?seatHeading:facing,seat,0,lastWalk>t,voice.mode,myTalk>t,dt,show)
+   for(const p of others.values())if(p.actor.group.visible&&Math.hypot(p.px-cam.position.x,p.pz-cam.position.z)<.42)p.actor.group.visible=false
+ }
+ function preset(i){
+   release();view(i===0||i===1);lastWalk=0;first=false
+ }
+ function start(){
+   if(!Number.isFinite(facing))facing=a
+   view(third);phase=endpoint?'连接中':'单人';refresh();connect()
+ }
+ return {start,frame,release,pick,preset,get seated(){return seat},get count(){return others.size+1},get others(){return others},get connected(){return online},get voice(){return voice},get guest(){return guest}}
+})()
+
 let last=performance.now()
 function tick(t){
  if(!dirty&&!route.length&&!scroll&&!Object.values(keys).some(Boolean)&&t-last<32){requestAnimationFrame(tick);return}
@@ -1825,11 +2334,12 @@ function tick(t){
  yardSound.update()
  if(album<0&&yardCar.driving){
    yardCar.update(dt);yardLife.update(dt)
-   sky.position.copy(cam.position);renderer.render(scene,cam);dirty=false
+   gathering.frame(dt,t);sky.position.copy(cam.position);renderer.render(scene,cam);dirty=false
  }else if(album<0){
  let fw=!!(keys.w||keys.arrowup)-!!(keys.s||keys.arrowdown),side=!!keys.d-!!keys.a,turn=!!keys.arrowright-!!keys.arrowleft
  if(turn){a+=turn*dt*1.32;dirty=true}
  if(route.length)advance(dt);if(fw||side||scroll){
+ gathering.release()
  const step=dt*(keys.shift?3.62:2.22)/Math.max(1,Math.hypot(fw,side)),ds=scroll*(1-Math.exp(-dt*10))
  scroll-=ds;if(Math.abs(scroll)<.005)scroll=0
  const nx=x+Math.sin(a)*(fw*step+ds)+Math.cos(a)*side*step,nz=z-Math.cos(a)*(fw*step+ds)+Math.sin(a)*side*step
@@ -1838,12 +2348,12 @@ function tick(t){
  if(idx>=0){idx=-1;walkMenu()}dirty=true
  }
  const yy=h+elev(x,z);if(Math.abs(yy-y)>.001){y+=(yy-y)*(1-Math.exp(-dt*13));dirty=true}
- if(dt>0){yardLife.update(dt);dirty=true}if(dirty){cam.position.set(x,y,z);cam.rotation.set(pitch,-a,0,'YXZ');sky.position.copy(cam.position);renderer.render(scene,cam);dirty=false}
+ if(dt>0){yardLife.update(dt);dirty=true}if(dirty){cam.position.set(x,y,z);cam.rotation.set(pitch,-a,0,'YXZ');gathering.frame(dt,t);sky.position.copy(cam.position);renderer.render(scene,cam);dirty=false}
  }
  requestAnimationFrame(tick)
 }
 function openView(){let target={"#curtain":8,"#porch":3,"#pump":2,"#door":5,"#gate":6,"#home":7}[location.hash];if(target===undefined)reset();else go(target)}
 window.addEventListener('hashchange',()=>{openView()})
-openView();Promise.all(ready).then(()=>{$('load').remove();yardCar.capture();setTimeout(()=>$('hint').hidden=true,6800);dirty=true;tick(performance.now())}).catch(()=>{$('load').textContent='贴图加载失败，请重新打开文件。'})
+openView();Promise.all(ready).then(()=>{$('load').remove();yardCar.capture();gathering.start();setTimeout(()=>$('hint').hidden=true,6800);dirty=true;tick(performance.now())}).catch(()=>{$('load').textContent='贴图加载失败，请重新打开文件。'})
 
 </script></body></html>

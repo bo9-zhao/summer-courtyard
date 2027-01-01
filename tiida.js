@@ -550,7 +550,7 @@ yardCar=(()=>{
  }
  function enter(){
    if(mode||album>=0)return
-   stopWalk();yardLife.cancel();release()
+   gathering.release();stopWalk();yardLife.cancel();release()
    document.body.classList.remove('hide');document.body.classList.add('inCar')
    $('hint').hidden=true;panel.hidden=false;idx=-1
    setView(1);camera()

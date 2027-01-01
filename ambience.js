@@ -61,7 +61,7 @@ const yardSound=(()=>{
  function position(t){
    const {who,gain,pan,level}=active
    const dx=who.i-x,dz=who.j-z,d=Math.hypot(dx,dz)
-   gain.gain.setTargetAtTime(level/(1+(who.isDog===undefined ? .084 : .045)*Math.max(0,d-2)),t,.035)
+   gain.gain.setTargetAtTime((document.body.classList.contains("voiceOn")?.24:1)*level/(1+(who.isDog===undefined ? .084 : .045)*Math.max(0,d-2)),t,.035)
    if(pan)pan.pan.setTargetAtTime(.47*(dx*Math.cos(a)+dz*Math.sin(a))/Math.max(1,d),t,.09)
  }
  function play(name,who,t,rate){

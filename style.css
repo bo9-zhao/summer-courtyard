@@ -45,3 +45,52 @@ header>div:last-child{display:flex;align-items:center}
 #velocity{font-size:11px;padding:7px}
 }
 @media(max-height:450px){#ride{top:65px}.trip{top:8px}.inCar header{background:none}.dash{bottom:5px}.inCar h1,.inCar small,.inCar #share{display:none}.inCar #notice{top:59px;font-size:12px;padding:7px 14px}}
+
+#visitTools,#callBar,#lounge{position:fixed;z-index:5}
+#visitTools{top:calc(94px + env(safe-area-inset-top));left:calc(3vw + 178px);display:flex;align-items:center}
+#callBar{right:3vw;top:calc(94px + env(safe-area-inset-top));display:flex;gap:3px}
+#visitTools button,#callBar button{font-size:14px;padding:9px 12px;background:#14201bd9}
+#people[aria-expanded=true],#micQuick.live,#lounge .visActions #speak{background:#ffe0ab;color:#352110}
+#micQuick.live{box-shadow:inset 0 0 0 1px #e29369}
+#lounge{right:3vw;top:calc(144px + env(safe-area-inset-top));width:min(342px,94vw);padding:15px 16px 18px;background:#14201bf7;border:1px solid #fff4;border-radius:20px;box-shadow:0 8px 36px #0003;max-height:calc(100dvh - 165px - env(safe-area-inset-top));overflow:auto;touch-action:pan-y;z-index:7}
+#lounge p{font-size:13px;color:#e2ddcf;line-height:1.55;margin:13px 0}
+#lounge button{padding:10px 12px;font-size:14px}
+#lounge #dismiss{font-size:22px;padding:0 8px;background:transparent;color:#fff;border:0}
+.visHead,.guestRow,.visActions{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.visActions button{flex:1}
+.visHead strong{font-size:17px;letter-spacing:1px}
+.guestRow{padding:9px 0;border-bottom:1px solid #ffffff1f;font-size:14px}
+.guestRow span:last-child{margin-left:auto;font-size:12px;color:#c9d8ce}
+.guestRow i{width:12px;height:12px;border:1px solid #fff6;border-radius:50%}
+.guestRow.active span:last-child{color:#8feab4}
+#lounge button:disabled{opacity:.51}
+body.hide #visitTools,body.album #visitTools,body.inCar #visitTools,body.album #callBar,body.album #lounge,#summon[aria-expanded=true]~#visitTools{display:none}
+body.hide:not(.voiceOn) #callBar,body.hide #lounge{display:none}
+body.hide.voiceOn #people{display:none}
+body.inCar #callBar{top:auto;bottom:calc(86px + env(safe-area-inset-bottom))}
+body.inCar #lounge{top:auto;bottom:calc(134px + env(safe-area-inset-bottom))}
+@media(max-width:750px),(max-height:550px){
+ #visitTools,#callBar{top:calc(72px + env(safe-area-inset-top))}
+ #visitTools button,#callBar button{font-size:13px;padding:10px}
+ #lounge{top:calc(118px + env(safe-area-inset-top));max-height:calc(100dvh - 138px - env(safe-area-inset-top))}
+}
+@media(max-width:560px){
+ #callBar{top:calc(118px + env(safe-area-inset-top));left:3vw;right:auto}
+ #lounge{top:calc(165px + env(safe-area-inset-top));left:3vw;max-height:calc(100dvh - 180px - env(safe-area-inset-top))}
+ #notice{top:calc(169px + env(safe-area-inset-top));font-size:13px;max-width:94vw;text-align:center;white-space:normal;z-index:8}
+ body.inCar #callBar{left:auto;right:3vw}
+ body.inCar #lounge{top:auto;bottom:calc(135px + env(safe-area-inset-bottom))}
+}
+@media(max-width:348px){#visitTools button{padding-inline:7px}}
+@media(max-height:450px){
+ #visitTools,#callBar{top:65px}
+ #lounge,body.inCar #lounge{inset:6px 3vw auto auto;max-height:calc(100dvh - 12px)}
+ #notice{top:112px;z-index:8}
+}
+
+#visitTools button:hover,#callBar button:hover{color:#fff}
+#callBar #people[aria-expanded=true],#callBar #micQuick.live{color:#352110}
+#lounge .visActions{position:sticky;bottom:-16px;background:#14201b;padding:5px 0}
+#lounge[hidden],#callBar button[hidden],#lounge button[hidden]{display:none}
+#summon[aria-expanded=true]~#callBar{display:none}
+@media(max-width:365px){#visitTools{left:calc(3vw + 171px)}#visitTools button{padding-inline:6px}}

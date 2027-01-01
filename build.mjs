@@ -34,7 +34,7 @@ for (const [key] of scene.p) assert(Object.hasOwn(assets,key), 'Missing texture:
 const data = raw.replace(/"(?:\\.|[^"\\])*"|\s+/g, token => token.startsWith('"') ? token : '')
   .replace('"m":{}', () => '"m":' + JSON.stringify(assets))
 assert.deepEqual(JSON.parse(data).m, assets)
-const files = ['engine.js','grove.js','courtyard.js','light.js','navigation.js','pathwalk.js','pets.js','ambience.js','tiida.js','main.js']
+const files = ['engine.js','grove.js','courtyard.js','light.js','navigation.js','pathwalk.js','pets.js','ambience.js','tiida.js','guests.js','voice.js','gathering.js','main.js']
 const sounds=JSON.parse(read('sounds.json'))
 for(const name of ['dog','pup','crow','twig','leaf','tree','bough']){
   const clip=Buffer.from(sounds[name],'base64')
@@ -58,3 +58,5 @@ mkdirSync('dist',{recursive:true})
 writeFileSync('dist/index.html',output)
 console.log('dist/index.html  '+names.length+' WebP  '+scene.p.length+' surfaces  SHA256 '+createHash('sha256').update(output).digest('hex'))
 
+
+for(const f of ['_worker.js','_routes.json'])writeFileSync('dist/'+f,read(f))
